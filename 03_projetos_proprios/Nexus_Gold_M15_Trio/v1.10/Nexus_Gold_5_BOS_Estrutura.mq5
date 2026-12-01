@@ -146,6 +146,21 @@ void Txt(const string id,datetime t,double price,string label,color c,int size=8
    ObjectSetInteger(0,n,OBJPROP_ANCHOR,(StringFind(id,"R_")==0||id=="L_ABERTO")?ANCHOR_CENTER:ANCHOR_LEFT); ObjectSetInteger(0,n,OBJPROP_HIDDEN,true);
    ObjectSetInteger(0,n,OBJPROP_SELECTABLE,false);
 }
+//--- trajeto da operacao: linha pontilhada da entrada ate a saida + pontos nas duas pontas
+void TradePath(const string id,datetime t1,double p1,datetime t2,double p2,color c)
+{
+   string n=g_prefix+id+"_LN"; ObjectDelete(0,n);
+   if(ObjectCreate(0,n,OBJ_TREND,0,t1,p1,t2,p2))
+   {  ObjectSetInteger(0,n,OBJPROP_COLOR,c); ObjectSetInteger(0,n,OBJPROP_STYLE,STYLE_DOT); ObjectSetInteger(0,n,OBJPROP_WIDTH,1);
+      ObjectSetInteger(0,n,OBJPROP_RAY_RIGHT,false); ObjectSetInteger(0,n,OBJPROP_RAY_LEFT,false);
+      ObjectSetInteger(0,n,OBJPROP_HIDDEN,true); ObjectSetInteger(0,n,OBJPROP_SELECTABLE,false); ObjectSetInteger(0,n,OBJPROP_BACK,true); }
+   for(int k=0;k<2;k++)
+   {  string m=g_prefix+id+(k==0?"_IN":"_OUT"); ObjectDelete(0,m);
+      if(!ObjectCreate(0,m,OBJ_ARROW,0,(k==0?t1:t2),(k==0?p1:p2))) continue;
+      ObjectSetInteger(0,m,OBJPROP_ARROWCODE,159); ObjectSetInteger(0,m,OBJPROP_COLOR,(k==0?clrSilver:c));
+      ObjectSetInteger(0,m,OBJPROP_WIDTH,1); ObjectSetInteger(0,m,OBJPROP_ANCHOR,ANCHOR_CENTER);
+      ObjectSetInteger(0,m,OBJPROP_HIDDEN,true); ObjectSetInteger(0,m,OBJPROP_SELECTABLE,false); }
+}
 void Lvl(const string id,datetime a,datetime b,double price,color c,ENUM_LINE_STYLE st)
 {
    string n=g_prefix+id; ObjectDelete(0,n);
@@ -258,6 +273,7 @@ void Simulate(const int total,const datetime &time[],const double &open[],const 
          {
             double y = d==1 ? low[i]-_Point*350 : high[i]+_Point*350;
             Txt("R_"+id,time[i],y,(r>0?"+":"")+IntegerToString(r)+" pts",(r>0?clrLimeGreen:(r<0?clrRed:clrSilver)));
+            TradePath("R_"+id,time[e],en,time[j],en+d*res,(r>0?clrLimeGreen:clrRed));
          }
          i=j+1;
       }
