@@ -31,3 +31,11 @@ Carteira 1+2+3 (versão anterior do 3, sem filtro H4): +4401, queda 391, todos o
 - 3: checagem em todas as velas HH:45 de 08 a 16 UTC: 1,7 → **7,0 op/mês**, +612 → **+1585**, PF 1,25/1,50, queda 159, 6/7 anos.
 - Carteira 1+2+3: ~35 op/mês, **+5497**, queda 444, 55% meses +, pior mês -214, 2021 = -137 (único ano negativo).
 - 1+3 apenas: +3836, queda 287.
+
+## Busca em massa (mass.py / mport.py) — 14.080 combinações + 14.080 de controle aleatório
+Treino 2020–22, validação 2023, teste intocado 2024–26.
+- Passaram treino+validação: REAL 90 (72% positivos no teste) vs CONTROLE aleatório 53 (55%). Vantagem real existe, mas é pequena.
+- Carteira das 4 "melhores" escolhidas só por 2020–23: **+74 USD/mês em 2020–23 → -76 USD/mês em 2024–26** (queda 2771). Escolher "o melhor" de milhares = overfitting.
+- Rompimento 3TF + H4 passa no protocolo rígido: PF 1,23 (20–22) / 1,28 (2023) / 1,29 (24–26). É o mais robusto.
+- Momentum Londres (H4+corpo) tem validação 2023 fraca (PF 1,03): menos confiável que o 3TF.
+- Os filtros do Trio foram escolhidos olhando 2024–26, então os números de "teste" do Trio são otimistas.
