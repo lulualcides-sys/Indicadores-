@@ -68,6 +68,8 @@ int OnInit()
    SetIndexBuffer(0,BUp); SetIndexBuffer(1,BMid); SetIndexBuffer(2,BLo); SetIndexBuffer(3,BBuy); SetIndexBuffer(4,BSell);
    for(int p=0;p<5;p++) PlotIndexSetDouble(p,PLOT_EMPTY_VALUE,EMPTY_VALUE);
    PlotIndexSetInteger(3,PLOT_ARROW,233); PlotIndexSetInteger(4,PLOT_ARROW,234);
+   PlotIndexSetInteger(3,PLOT_ARROW_SHIFT,14);    // seta de compra logo abaixo da minima (pixels)
+   PlotIndexSetInteger(4,PLOT_ARROW_SHIFT,-14);   // seta de venda logo acima da maxima (pixels)
    hBB15=iBands(_Symbol,PERIOD_M15,20,0,2.0,PRICE_CLOSE);
    hBB30=iBands(_Symbol,PERIOD_M30,20,0,2.0,PRICE_CLOSE);
    hBB60=iBands(_Symbol,PERIOD_H1 ,20,0,2.0,PRICE_CLOSE);
@@ -138,7 +140,7 @@ void Txt(const string id,datetime t,double price,string label,color c,int size=8
    if(!ObjectCreate(0,n,OBJ_TEXT,0,t,price)) return;
    ObjectSetString(0,n,OBJPROP_TEXT,label); ObjectSetString(0,n,OBJPROP_FONT,"Tahoma");
    ObjectSetInteger(0,n,OBJPROP_FONTSIZE,size); ObjectSetInteger(0,n,OBJPROP_COLOR,c);
-   ObjectSetInteger(0,n,OBJPROP_ANCHOR,ANCHOR_LEFT); ObjectSetInteger(0,n,OBJPROP_HIDDEN,true);
+   ObjectSetInteger(0,n,OBJPROP_ANCHOR,(StringFind(id,"R_")==0||id=="L_ABERTO")?ANCHOR_CENTER:ANCHOR_LEFT); ObjectSetInteger(0,n,OBJPROP_HIDDEN,true);
    ObjectSetInteger(0,n,OBJPROP_SELECTABLE,false);
 }
 void Lvl(const string id,datetime a,datetime b,double price,color c,ENUM_LINE_STYLE st)
@@ -150,16 +152,17 @@ void Lvl(const string id,datetime a,datetime b,double price,color c,ENUM_LINE_ST
    ObjectSetInteger(0,n,OBJPROP_SELECTABLE,false);
 }
 //--- Painel padrao (estilo NQ HULL21): canto superior esquerdo, fundo escuro, rotulo | valor.
-void PLabel(const string key,int x,int y,const string txt,color c,int size=9,const string font="Tahoma")
+void PLabel(const string key,int x,int y,const string txt,color c,int size=9,const string font="Tahoma",ENUM_ANCHOR_POINT anc=ANCHOR_LEFT_UPPER)
 {
    string n=g_prefix+"P_"+key;
    if(ObjectFind(0,n)<0)
    {
       ObjectCreate(0,n,OBJ_LABEL,0,0,0);
-      ObjectSetInteger(0,n,OBJPROP_CORNER,CORNER_LEFT_UPPER); ObjectSetInteger(0,n,OBJPROP_ANCHOR,ANCHOR_LEFT_UPPER);
+      ObjectSetInteger(0,n,OBJPROP_CORNER,CORNER_LEFT_UPPER);
       ObjectSetInteger(0,n,OBJPROP_HIDDEN,true); ObjectSetInteger(0,n,OBJPROP_SELECTABLE,false);
       ObjectSetInteger(0,n,OBJPROP_BACK,false);
    }
+   ObjectSetInteger(0,n,OBJPROP_ANCHOR,anc);
    ObjectSetInteger(0,n,OBJPROP_XDISTANCE,x); ObjectSetInteger(0,n,OBJPROP_YDISTANCE,y);
    ObjectSetString(0,n,OBJPROP_FONT,font); ObjectSetInteger(0,n,OBJPROP_FONTSIZE,size);
    ObjectSetInteger(0,n,OBJPROP_COLOR,c); ObjectSetString(0,n,OBJPROP_TEXT,txt);
@@ -180,12 +183,14 @@ void PBox(const string key,int x,int y,int w,int h,color bg,color border)
 string Sgn(double v){ int r=(int)MathRound(v); return (r>0?"+":"")+IntegerToString(r); }
 void DrawPanel()
 {
-   const int X=12, Y=24, W=250, LX=X+12, VX=X+112, RH=19;
+   const int W=250, RH=19, Y=24;
+   int cw=(int)ChartGetInteger(0,CHART_WIDTH_IN_PIXELS);
+   const int X=MathMax(0,cw-W-70), LX=X+12, VX=X+112;   // lado direito, antes da escala de precos
    const color BG=C'22,24,30', LINE=C'55,60,70', LBL=C'150,155,165', TXT=clrWhite;
    PBox("BG",X,Y,W,12+RH*11,BG,LINE);
    // titulo: nome + simbolo + tempo grafico
-   PLabel("T1",LX,Y+8,"NG3 MOMENTUM",TXT,11,"Tahoma Bold");
-   PLabel("T2",X+W-80,Y+11,_Symbol+"  "+StringSubstr(EnumToString(_Period),7),LBL,8);
+   PLabel("T1",LX,Y+8,"NG3 MOMENTUM",TXT,10,"Tahoma Bold");
+   PLabel("T2",X+W-10,Y+11,_Symbol+"  "+StringSubstr(EnumToString(_Period),7),LBL,8,"Tahoma",ANCHOR_RIGHT_UPPER);
    PBox("SEP0",X+8,Y+8+RH+6,W-16,1,LINE,LINE);
    int y=Y+12+RH+4;
    // tendencia H4 (EMA50 x EMA200; diferenca < 0,2% = lateral)
@@ -215,6 +220,7 @@ void DrawPanel()
    PLabel("L9",LX,y,"Candle fecha",LBL); PLabel("V9",VX,y,cd,TXT);
 }
 void OnTimer(){ if(InpPanel){ DrawPanel(); ChartRedraw(0); } }
+void OnChartEvent(const int id,const long &lp,const double &dp,const string &sp){ if(id==CHARTEVENT_CHART_CHANGE && InpPanel){ DrawPanel(); ChartRedraw(0); } }
 
 //--- Simulacao: entrada na abertura da vela seguinte ao sinal; SL fixo; no 1o alvo o stop vai
 //--- para a entrada e passa a seguir o preco a InpTrailPts. Vela que toca stop e alvo = stop (conservador).
@@ -247,8 +253,7 @@ void Simulate(const int total,const datetime &time[],const double &open[],const 
          if(r>0) g_green++; else if(r<0) g_red++; else g_neutral++;
          if(InpShowResult)
          {
-            double off=(high[i]-low[i])+_Point*150;
-            double y = d==1 ? low[i]-off : high[i]+off;
+            double y = d==1 ? low[i]-_Point*350 : high[i]+_Point*350;
             Txt("R_"+id,time[i],y,(r>0?"+":"")+IntegerToString(r)+" pts",(r>0?clrLimeGreen:(r<0?clrRed:clrSilver)));
          }
          i=j+1;
@@ -266,8 +271,7 @@ void Simulate(const int total,const datetime &time[],const double &open[],const 
             Txt("L_TSL",end,sl,(hit?"STOP MÓVEL ":"SL ")+DoubleToString(sl,_Digits)+"  "+(slp>0?"+":"")+IntegerToString(slp),clrRed);
             if(!hit){ Lvl("L_TP1",time[e],end,tp1,clrLime,STYLE_SOLID);
                       Txt("L_TTP1",end,tp1,"ALVO "+DoubleToString(tp1,_Digits)+"  +"+IntegerToString(tpp),clrLime); }
-            double off=(high[i]-low[i])+_Point*250;
-            Txt("L_ABERTO",time[i],(d==1?low[i]-off:high[i]+off),"aberto",clrSilver);
+            Txt("L_ABERTO",time[i],(d==1?low[i]-_Point*350:high[i]+_Point*350),"aberto",clrSilver);
          }
          break;
       }
@@ -295,10 +299,9 @@ int OnCalculate(const int total,const int prev,const datetime &time[],const doub
       else { BUp[i]=BMid[i]=BLo[i]=EMPTY_VALUE; }
       if(i>=total-1) continue;                         // so vela fechada
       int d=Signal(i,time,open,high,low,close);
-      double off=(high[i]-low[i])*0.3+_Point*50;
       if(d!=0){ g_lastDir=d; g_lastSigT=time[i]+PeriodSeconds(); }
-      if(d==1)  BBuy[i]=low[i]-off;
-      if(d==-1) BSell[i]=high[i]+off;
+      if(d==1)  BBuy[i]=low[i];
+      if(d==-1) BSell[i]=high[i];
       if(d!=0 && i==total-2 && prev>0 && time[i]!=g_lastAlert)
       {
          g_lastAlert=time[i];
