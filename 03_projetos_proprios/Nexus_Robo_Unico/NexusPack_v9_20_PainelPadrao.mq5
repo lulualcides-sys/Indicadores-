@@ -38,7 +38,7 @@ input double InpFixedStopUSD = 25.0; // 0 = stop em ATR. >0 = stop FIXO em US$ d
 input double InpFixedRR = 4.0;       // (Manual) Alvo em R com stop fixo
 input double InpCostUSD = 1.20;       // Custo por oz (spread+comissao) em US$ de preco, descontado do total de pontos
 input double InpTextATR = 0.7;       // Distancia do texto SL/TP em relacao a seta (em ATR). Ajuste se sobrepor
-input int  InpHistory = 3000;      // Barras de historico por timeframe para desenhar
+input int  InpHistory = 2000;      // Barras de historico por timeframe (2000 M30 ~ 2 meses). Mais = mais lento
 input bool InpAlert = true;
 input bool InpPanel = true;
 
@@ -711,9 +711,9 @@ int OnCalculate(const int rates_total, const int prev_calculated,
       UpdatePanel();
       return(rates_total);
    }
-   if(t30 != g_lastBar30) { g_lastBar30 = t30; if(InpS1 || InpS7 || InpS8 || InpS9) ScanTF(PERIOD_M30, false); }
-   if(t60 != g_lastBar60) { g_lastBar60 = t60; if(InpS2 || InpS3 || InpS4 || InpS5 || InpS6) ScanTF(PERIOD_H1, false); }
-   Resolve();
-   UpdatePanel();
+   bool changed = false;   // so recalcula quando fecha barra M30/H1 (antes refazia tudo a cada tick e travava o MT5)
+   if(t30 != g_lastBar30) { g_lastBar30 = t30; changed = true; if(InpS1 || InpS7 || InpS8 || InpS9) ScanTF(PERIOD_M30, false); }
+   if(t60 != g_lastBar60) { g_lastBar60 = t60; changed = true; if(InpS2 || InpS3 || InpS4 || InpS5 || InpS6) ScanTF(PERIOD_H1, false); }
+   if(changed) Resolve();
    return(rates_total);
 }
