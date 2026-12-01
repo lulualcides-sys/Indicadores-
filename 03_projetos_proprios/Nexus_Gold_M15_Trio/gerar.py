@@ -255,9 +255,10 @@ int Signal(const int i,const datetime &time[],const double &open[],const double 
 }''')
 
 S2 = dict(TITLE="NEXUS GOLD 2 - CORRECAO NA BANDA (M15 a favor de H4 e H1)              |",
-  DESC="Correção na banda M15 a favor de H4 e H1 com candle forte. SL 1100, alvo 1 3000, móvel 1500",
+  DESC="Correção na banda M15 (toque até 20%) a favor de H4 e H1 com candle forte. SL 1100, alvo 1 3000, móvel 1500",
   SHORT="Nexus Gold 2 Correcao", PFX="NG2", SL=1100, TP1=3000, TR=1500,
   INPUTS='''input group "=== Sinal ==="
+input double InpTolPct     = 20.0;   // Toque: até X% da largura da banda (0 = toque exato) - testado 20
 input double InpCorpoMin   = 0.50;   // Corpo mínimo da vela do sinal (fração da vela) - testado 0,50''',
   SIGNAL=r'''
 //--- BUY: H4 em alta (EMA50>EMA200), ultima H1 fechada acima da media H1, vela M15 toca a banda INFERIOR
@@ -270,31 +271,34 @@ int Signal(const int i,const datetime &time[],const double &open[],const double 
    if(!BandsAt(hBB60,PERIOD_H1,at,uh,mh,lh)) return 0;
    double ch=iClose(_Symbol,PERIOD_H1,ClosedShift(PERIOD_H1,at));
    int tr=TrendH4(at); double b=Body(open[i],high[i],low[i],close[i]);
-   if(tr==1  && low[i]<=l  && close[i]>l && ch>mh && b>=InpCorpoMin)  return 1;
-   if(tr==-1 && high[i]>=u && close[i]<u && ch<mh && b<=-InpCorpoMin) return -1;
+   double tol=(u-l)*InpTolPct/100.0;
+   if(tr==1  && low[i]<=l+tol  && close[i]>l && ch>mh && b>=InpCorpoMin)  return 1;
+   if(tr==-1 && high[i]>=u-tol && close[i]<u && ch<mh && b<=-InpCorpoMin) return -1;
    return 0;
 }''')
 
 S3 = dict(TITLE="NEXUS GOLD 3 - MOMENTUM LONDRES -> NOVA YORK                         |",
-  DESC="Às 12:45 UTC segue o movimento desde a abertura de Londres, com candle forte e H4. SL 1500, alvo 1 2200, móvel 1100",
+  DESC="De 08:45 a 16:45 UTC segue o movimento desde a abertura de Londres, com candle forte e H4. SL 1500, alvo 1 2200, móvel 1100",
   SHORT="Nexus Gold 3 Momentum Londres-NY", PFX="NG3", SL=1500, TP1=2200, TR=1100,
   INPUTS='''input group "=== Sinal ==="
 input int    InpGMT        = 2;      // Fuso do servidor da corretora (GMT+X). Confira no relógio do MT5!
+input int    InpHoraIni    = 8;      // Primeira checagem (hora UTC, vela das HH:45) - testado 8
+input int    InpHoraFim    = 16;     // Última checagem (hora UTC, vela das HH:45) - testado 16
 input double InpMoveATR    = 0.5;    // Movimento mínimo desde Londres (x ATR M15 x 4)
 input double InpCorpoMin   = 0.50;   // Corpo mínimo da vela das 12:45 UTC (fração)
 input bool   InpFiltroH4   = true;   // Só a favor da tendência H4 - testado''',
   SIGNAL=r'''
-//--- Vela M15 das 12:45 UTC (fecha 13:00 UTC). Movimento = fechamento - abertura da vela das 07:00 UTC.
+//--- Velas M15 das HH:45 UTC entre InpHoraIni e InpHoraFim. Movimento = fechamento - abertura da vela das 07:00 UTC.
 //--- BUY se subiu mais que InpMoveATR*ATR(14)*4, vela forte de alta e (opcional) H4 em alta. SELL = espelho.
 int Signal(const int i,const datetime &time[],const double &open[],const double &high[],const double &low[],const double &close[])
 {
    if(i<20) return 0;
    datetime utc=time[i]-InpGMT*3600;
    MqlDateTime t; TimeToStruct(utc,t);
-   if(t.hour!=12 || t.min!=45) return 0;
+   if(t.min!=45 || t.hour<InpHoraIni || t.hour>InpHoraFim) return 0;
    // abertura da vela das 07:00 UTC do mesmo dia (procura para tras ate 24 velas)
    double lon=0;
-   for(int k=i;k>=MathMax(0,i-40);k--)
+   for(int k=i;k>=MathMax(0,i-60);k--)
    {
       MqlDateTime q; TimeToStruct(time[k]-InpGMT*3600,q);
       if(q.day!=t.day) break;

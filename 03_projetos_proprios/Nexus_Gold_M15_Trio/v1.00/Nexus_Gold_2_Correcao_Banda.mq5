@@ -5,7 +5,7 @@
 //+------------------------------------------------------------------+
 #property copyright "Nexus - indicador original (2026)"
 #property version   "1.00"
-#property description "Correção na banda M15 a favor de H4 e H1 com candle forte. SL 1100, alvo 1 3000, móvel 1500"
+#property description "Correção na banda M15 (toque até 20%) a favor de H4 e H1 com candle forte. SL 1100, alvo 1 3000, móvel 1500"
 #property indicator_chart_window
 #property indicator_buffers 5
 #property indicator_plots   5
@@ -34,6 +34,7 @@ input int    InpTrailPts   = 1500;   // Depois do 1º alvo: stop móvel a X pont
 input int    InpMaxBars    = 192;    // Máximo de velas M15 aberta (fecha no preço)
 input int    InpCustoPts   = 40;     // Custo estimado por operação (spread+derrapagem)
 input group "=== Sinal ==="
+input double InpTolPct     = 20.0;   // Toque: até X% da largura da banda (0 = toque exato) - testado 20
 input double InpCorpoMin   = 0.50;   // Corpo mínimo da vela do sinal (fração da vela) - testado 0,50
 input group "=== Exibição ==="
 input bool   InpShowBands  = true;   // Mostrar Bandas de Bollinger M15
@@ -106,8 +107,9 @@ int Signal(const int i,const datetime &time[],const double &open[],const double 
    if(!BandsAt(hBB60,PERIOD_H1,at,uh,mh,lh)) return 0;
    double ch=iClose(_Symbol,PERIOD_H1,ClosedShift(PERIOD_H1,at));
    int tr=TrendH4(at); double b=Body(open[i],high[i],low[i],close[i]);
-   if(tr==1  && low[i]<=l  && close[i]>l && ch>mh && b>=InpCorpoMin)  return 1;
-   if(tr==-1 && high[i]>=u && close[i]<u && ch<mh && b<=-InpCorpoMin) return -1;
+   double tol=(u-l)*InpTolPct/100.0;
+   if(tr==1  && low[i]<=l+tol  && close[i]>l && ch>mh && b>=InpCorpoMin)  return 1;
+   if(tr==-1 && high[i]>=u-tol && close[i]<u && ch<mh && b<=-InpCorpoMin) return -1;
    return 0;
 }
 

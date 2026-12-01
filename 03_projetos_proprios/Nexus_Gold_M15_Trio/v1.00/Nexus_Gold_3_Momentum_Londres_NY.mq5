@@ -5,7 +5,7 @@
 //+------------------------------------------------------------------+
 #property copyright "Nexus - indicador original (2026)"
 #property version   "1.00"
-#property description "Às 12:45 UTC segue o movimento desde a abertura de Londres, com candle forte e H4. SL 1500, alvo 1 2200, móvel 1100"
+#property description "De 08:45 a 16:45 UTC segue o movimento desde a abertura de Londres, com candle forte e H4. SL 1500, alvo 1 2200, móvel 1100"
 #property indicator_chart_window
 #property indicator_buffers 5
 #property indicator_plots   5
@@ -35,6 +35,8 @@ input int    InpMaxBars    = 192;    // Máximo de velas M15 aberta (fecha no pr
 input int    InpCustoPts   = 40;     // Custo estimado por operação (spread+derrapagem)
 input group "=== Sinal ==="
 input int    InpGMT        = 2;      // Fuso do servidor da corretora (GMT+X). Confira no relógio do MT5!
+input int    InpHoraIni    = 8;      // Primeira checagem (hora UTC, vela das HH:45) - testado 8
+input int    InpHoraFim    = 16;     // Última checagem (hora UTC, vela das HH:45) - testado 16
 input double InpMoveATR    = 0.5;    // Movimento mínimo desde Londres (x ATR M15 x 4)
 input double InpCorpoMin   = 0.50;   // Corpo mínimo da vela das 12:45 UTC (fração)
 input bool   InpFiltroH4   = true;   // Só a favor da tendência H4 - testado
@@ -99,17 +101,17 @@ int TrendH4(datetime at)
 }
 double Body(const double o,const double h,const double l,const double c){ double r=h-l; return r>0?(c-o)/r:0; }
 
-//--- Vela M15 das 12:45 UTC (fecha 13:00 UTC). Movimento = fechamento - abertura da vela das 07:00 UTC.
+//--- Velas M15 das HH:45 UTC entre InpHoraIni e InpHoraFim. Movimento = fechamento - abertura da vela das 07:00 UTC.
 //--- BUY se subiu mais que InpMoveATR*ATR(14)*4, vela forte de alta e (opcional) H4 em alta. SELL = espelho.
 int Signal(const int i,const datetime &time[],const double &open[],const double &high[],const double &low[],const double &close[])
 {
    if(i<20) return 0;
    datetime utc=time[i]-InpGMT*3600;
    MqlDateTime t; TimeToStruct(utc,t);
-   if(t.hour!=12 || t.min!=45) return 0;
+   if(t.min!=45 || t.hour<InpHoraIni || t.hour>InpHoraFim) return 0;
    // abertura da vela das 07:00 UTC do mesmo dia (procura para tras ate 24 velas)
    double lon=0;
-   for(int k=i;k>=MathMax(0,i-40);k--)
+   for(int k=i;k>=MathMax(0,i-60);k--)
    {
       MqlDateTime q; TimeToStruct(time[k]-InpGMT*3600,q);
       if(q.day!=t.day) break;

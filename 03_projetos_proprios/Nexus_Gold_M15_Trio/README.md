@@ -22,3 +22,10 @@ Carteira 1+2+3 (versão anterior do 3, sem filtro H4): +4401, queda 391, todos o
 - Simulação do indicador usa velas M15 (stop antes do alvo na mesma vela); backtest usou o mesmo motor M15.
 - Indicador 3 tem poucas operações (~2/mês): amostra pequena.
 - `gerar.py` gera os 3 arquivos a partir do mesmo modelo (painel/saídas iguais).
+
+## v1.00 rev2 — mais operações (mais.py, port3.py)
+- 1: afrouxar o toque (20–40%) aumenta operações mas **não** o lucro → mantido 10% (~16 op/mês).
+- 2: toque até 20% da banda + corpo ≥ 0,5: 7,2 → **12,3 op/mês**, +1458 → **+1661**, PF 1,20/1,24, queda 254, 6/7 anos.
+- 3: checagem em todas as velas HH:45 de 08 a 16 UTC: 1,7 → **7,0 op/mês**, +612 → **+1585**, PF 1,25/1,50, queda 159, 6/7 anos.
+- Carteira 1+2+3: ~35 op/mês, **+5497**, queda 444, 55% meses +, pior mês -214, 2021 = -137 (único ano negativo).
+- 1+3 apenas: +3836, queda 287.
