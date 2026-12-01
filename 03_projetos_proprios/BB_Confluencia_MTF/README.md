@@ -48,3 +48,11 @@ Resultado ≈ igual às saídas anteriores, não melhor. Realizar 1/2 no TP1 pio
 - 3TF: TP1 1600 → trail 1100: +2122, queda 311, 7/7 anos (vs fixo 1100/3300 ~+2270, queda ~380).
 - Correção H4: melhor +1277 (pior que trail 3000/1500 anterior: +1583).
 - Momentum: TP1 2200 → trail 800: +1077, queda 292, 6/7 (vs trail 2200/1100: +1022, queda 199, 7/7).
+
+## rev12 — melhoria de entradas (entries.py)
+Aprovadas (PF melhora no treino E no teste):
+- 3TF + só a favor da tendência H4 (EMA50>EMA200): PF treino 1,06→1,18, teste 1,19→1,35, queda 311→169, 7/7 anos, +2251.
+- Correção H4 + candle forte (corpo >50% a favor): PF 1,21→1,33 / 1,11→1,36, queda 309→175, 7/7, +1458.
+- Momentum + candle forte: PF 1,10→1,26 / 1,28→1,54, queda 285→143, 6/7, +692 (243 op).
+Reprovadas: rompimento do candle do sinal, limite 300/500 (inconsistentes), RSI.
+Carteira (0,01 cada): +4401, queda 391, todos os anos positivos, 59% meses +, pior mês -173. Correlação 0,09–0,28.

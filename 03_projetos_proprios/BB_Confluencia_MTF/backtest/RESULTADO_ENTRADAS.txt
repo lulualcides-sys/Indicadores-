@@ -1,0 +1,32 @@
+
+== 1_Rompimento_3TF
+  base           op 2341  43% | total  +2122 queda  311 | treino  +345 PF 1.06 | teste +1777 PF 1.19 | anos+ 7/7
+  confirma       op 1792  44% | total  +2326 queda  214 | treino  +328 PF 1.07 | teste +1997 PF 1.32 | anos+ 6/7
+  rompe_candle   op 1845  39% | total   -487 queda 1131 | treino   -99 PF 0.98 | teste  -388 PF 0.95 | anos+ 4/7
+  limite300      op 2019  44% | total  +2744 queda  425 | treino  +303 PF 1.06 | teste +2442 PF 1.31 | anos+ 6/7
+  limite500      op 1696  44% | total  +1803 queda  433 | treino  +163 PF 1.05 | teste +1641 PF 1.23 | anos+ 5/7
+  candle_forte   op 1306  42% | total   +768 queda  569 | treino   -24 PF 0.99 | teste  +792 PF 1.18 | anos+ 5/7
+  rsi            op 2320  43% | total  +2089 queda  309 | treino  +338 PF 1.06 | teste +1751 PF 1.19 | anos+ 6/7
+  tend_H4        op 1299  46% | total  +2251 queda  169 | treino  +559 PF 1.18 | teste +1692 PF 1.35 | anos+ 7/7
+
+== 2_Correcao_BB_H4
+  base           op 1113  33% | total  +1237 queda  309 | treino  +655 PF 1.21 | teste  +582 PF 1.11 | anos+ 5/7
+  confirma       op  871  35% | total  +1159 queda  241 | treino  +598 PF 1.24 | teste  +561 PF 1.15 | anos+ 5/7
+  rompe_candle   op  988  33% | total   +714 queda  317 | treino  +542 PF 1.19 | teste  +172 PF 1.04 | anos+ 5/7
+  limite300      op  780  33% | total  +1002 queda  248 | treino  +166 PF 1.08 | teste  +836 PF 1.22 | anos+ 6/7
+  limite500      op  582  33% | total   +820 queda  258 | treino  +217 PF 1.18 | teste  +603 PF 1.19 | anos+ 5/7
+  candle_forte   op  596  36% | total  +1458 queda  175 | treino  +635 PF 1.33 | teste  +823 PF 1.36 | anos+ 7/7
+  rsi            op  464  36% | total   +888 queda  428 | treino   -34 PF 0.98 | teste  +923 PF 1.58 | anos+ 5/7
+  tend_H4        op 1113  33% | total  +1237 queda  309 | treino  +655 PF 1.21 | teste  +582 PF 1.11 | anos+ 5/7
+
+== 3_Momentum_Londres_NY
+  base           op  667  46% | total   +988 queda  285 | treino  +271 PF 1.10 | teste  +718 PF 1.28 | anos+ 6/7
+  confirma       op  360  42% | total    -24 queda  324 | treino   +57 PF 1.04 | teste   -81 PF 0.94 | anos+ 4/7
+  rompe_candle   op  538  45% | total   +484 queda  305 | treino  +244 PF 1.11 | teste  +240 PF 1.11 | anos+ 5/7
+  limite300      op  319  44% | total   +461 queda  253 | treino   +34 PF 1.04 | teste  +427 PF 1.23 | anos+ 6/7
+  limite500      op  205  42% | total    +94 queda  202 | treino   -82 PF 0.77 | teste  +176 PF 1.12 | anos+ 3/7
+  candle_forte   op  243  49% | total   +692 queda  143 | treino  +250 PF 1.26 | teste  +442 PF 1.54 | anos+ 6/7
+  rsi            op  655  46% | total  +1056 queda  270 | treino  +335 PF 1.13 | teste  +720 PF 1.29 | anos+ 6/7
+  tend_H4        op  372  48% | total   +726 queda  148 | treino  +282 PF 1.19 | teste  +445 PF 1.33 | anos+ 6/7
+
+[exited with code 0]
