@@ -52,20 +52,29 @@
 #property indicator_color11 clrTomato
 #property indicator_width11 2
 
-enum EMode { MODE_PULLBACK=0, MODE_REVERSAO=1, MODE_TOQUE_3TF=2 };
+enum EMode
+{
+   MODE_PULLBACK=0,   // Pullback na média (seguir tendência)
+   MODE_REVERSAO=1,   // Reversão: furou a banda e voltou
+   MODE_TOQUE_3TF=2   // Toque nas bandas dos 3 tempos (M15+M30+H1)
+};
 
-input int     InpPeriod     = 20;     // Periodo BB
-input double  InpDev        = 2.0;    // Desvio padrao
-input EMode   InpMode       = MODE_TOQUE_3TF; // Toque 3TF (padrao), Pullback ou Reversao
-input double  InpNearPct    = 10.0;   // Toque 3TF: distancia maxima da banda (% da largura da banda)
-input double  InpTrendPB    = 0.50;   // %B minimo/maximo de H1 e M30 para tendencia
-input bool    InpShowM15    = true;
-input bool    InpShowM30    = true;
-input bool    InpShowH1     = true;
-input bool    InpPanel      = true;
-input bool    InpAlert      = true;
-input bool    InpPush       = false;
-input int     InpMaxBars    = 3000;   // Historico calculado
+input group "=== Bandas de Bollinger ==="
+input int     InpPeriod     = 20;     // Período das bandas
+input double  InpDev        = 2.0;    // Desvio padrão
+input group "=== Sinais ==="
+input EMode   InpMode       = MODE_TOQUE_3TF; // Estratégia dos sinais
+input double  InpNearPct    = 10.0;   // Distância máxima da banda para contar como toque (% da largura)
+input double  InpTrendPB    = 0.50;   // %B de tendência (só no modo Pullback)
+input group "=== Exibição ==="
+input bool    InpShowM15    = true;   // Mostrar bandas do M15
+input bool    InpShowM30    = true;   // Mostrar bandas do M30
+input bool    InpShowH1     = true;   // Mostrar bandas do H1
+input bool    InpPanel      = true;   // Mostrar painel de %B
+input int     InpMaxBars    = 3000;   // Quantidade de velas do histórico
+input group "=== Alertas ==="
+input bool    InpAlert      = true;   // Alerta sonoro/janela no sinal
+input bool    InpPush       = false;  // Notificação no celular (MT5 mobile)
 
 ENUM_TIMEFRAMES TF[3] = {PERIOD_M15, PERIOD_M30, PERIOD_H1};
 string          TFN[3] = {"M15","M30","H1"};
