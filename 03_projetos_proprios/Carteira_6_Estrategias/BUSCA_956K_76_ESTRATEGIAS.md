@@ -17,3 +17,12 @@ Mais robustas novas: Ichimoku TK acima/abaixo da nuvem (96% positivas no intocad
 | CHoCH k3 / H1+NY / SL3000 TP1600 fixo | +644 | +266 |
 | Sweep Ásia invertido / H1+corpo / SL3000 TP700 fixo | +359 | -136 |
 2020–23: +131 USD/mês, 83% meses +, queda 291. **Intocado 24–26: +66 USD/mês, 69% meses +, pior mês -417, queda 822.**
+
+## Conflito entre estratégias (conflito.py)
+Rodando as 9 independentes: posicionado 85% do tempo; **compra e venda abertas juntas em 40% desse tempo**; até 8 posições simultâneas.
+| Regra | intocado 24–26 média/mês | meses + | pior mês | queda |
+|---|---|---|---|---|
+| 9 independentes (hedge) | 66 | 69% | -417 | 822 |
+| Uma operação por vez (1º sinal ganha) | **33** | 63% | -208 | 605 |
+| Várias, nunca compra+venda juntas | **45** | 63% | -490 | 910 |
+Conclusão: os +66/mês dependiam de posições opostas simultâneas. Com regra realista: 33–45 USD/mês por 0,01.
