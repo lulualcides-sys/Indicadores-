@@ -26,3 +26,6 @@ Status: **não compilado nem testado no MetaEditor/MT5** (o ambiente não tem MT
 ## rev7 — S/R, LTA/LTB, Fibonacci, pivôs e stop móvel
 - lab2.py: 28 estratégias (máx/mín do dia anterior, pivôs S1/R1, rompimento de swing, LTA/LTB toque e rompimento, Fibo 50–61,8%) × 12 saídas (incl. stop móvel) = 336 combinações. **Nenhuma positiva no treino e no teste ao mesmo tempo.**
 - Stop móvel no Rompimento 3TF (trail3.py): fixo 1100/3300 continua com maior lucro (+2477). "Ganhou 1500 → stop 1100 do topo, sem TP": +1836, queda 299, 7/7 anos. Disponível no indicador (InpTrail, desligado por padrão).
+
+## rev8 — 10 estratégias diferentes (lab3.py, 180 combinações)
+Correção BB a favor do H4, momentum Londres→NY, ORB abertura NY, 3TF com M15/H1/H4, inside bar H1, MACD H1, dia forte. Só 2/180 positivas no treino e no teste, ambas com PF de treino ≈1,00–1,04 (resultado compatível com acaso). Nenhuma aprovada como segunda estratégia.
