@@ -1,0 +1,15 @@
+{
+  "salvo_em": "2026-12-01",
+  "status": "salvo a pedido do usuario; backtest Python apenas, ainda nao implementado em MQL5",
+  "ativo": "XAUUSD", "timeframe": "M15", "lote_backtest": 0.01, "custo_usd_por_op": 0.40,
+  "saida_padrao": "stop fixo; ao atingir alvo1 o stop vai para a entrada e passa a seguir o preco a 'movel' pontos (movel=0: sai no alvo1); maximo 192 velas",
+  "estrategias": [
+    {"id":1,"gatilho":"BOS_k10","direcao":"segue","filtros":["vol_alta","rsi"],"sl":1500,"alvo1":6000,"movel":1500},
+    {"id":2,"gatilho":"CHoCH_k10","direcao":"segue","filtros":["h4","h1"],"sl":2000,"alvo1":700,"movel":800},
+    {"id":3,"gatilho":"ema20x50","direcao":"inverso","filtros":["sessao","vol_alta"],"sl":3000,"alvo1":700,"movel":1500},
+    {"id":4,"gatilho":"momentum_londres_0.5","direcao":"segue","filtros":["corpo","vol_baixa"],"sl":2000,"alvo1":1600,"movel":1100},
+    {"id":5,"gatilho":"reteste_k3","direcao":"segue","filtros":["vol_baixa","ny"],"sl":2000,"alvo1":1600,"movel":1100},
+    {"id":6,"gatilho":"CHoCH_k3","direcao":"segue","filtros":["vol_alta","vetor"],"sl":3000,"alvo1":700,"movel":1500}
+  ],
+  "definicoes": "ver BB_Confluencia_MTF/backtest/mass.py (TR) e mass2.py (BOS/CHoCH/reteste/vetor, filtros BF)"
+}
