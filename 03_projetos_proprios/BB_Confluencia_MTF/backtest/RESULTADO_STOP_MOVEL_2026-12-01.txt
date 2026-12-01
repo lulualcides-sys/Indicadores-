@@ -1,0 +1,18 @@
+Fixo: SL 1100 / TP 1300                         818 op | GREEN  366 RED  452 (44.7%) | total   -541.2 USD (lote 0,01) | PF 0.89 | pior queda  691.8 USD | meses negativos 6/7
+SL 1100, ao ganhar 500 sobe stop a 300 do topo 1012 op | GREEN  677 RED  335 (66.9%) | total   -453.0 USD (lote 0,01) | PF 0.88 | pior queda  525.4 USD | meses negativos 7/7
+SL 1100, ao ganhar 500 sobe stop a 500 do topo  994 op | GREEN  622 RED  372 (62.6%) | total   -492.9 USD (lote 0,01) | PF 0.87 | pior queda  540.3 USD | meses negativos 6/7
+SL 1100, ao ganhar 500 sobe stop a 800 do topo  956 op | GREEN  422 RED  534 (44.1%) | total   -408.4 USD (lote 0,01) | PF 0.89 | pior queda  621.2 USD | meses negativos 5/7
+SL 1100, ao ganhar 500 sobe stop a 1100 do topo  900 op | GREEN  342 RED  558 (38.0%) | total   -266.5 USD (lote 0,01) | PF 0.94 | pior queda  485.4 USD | meses negativos 4/7
+SL 1100, ao ganhar 800 sobe stop a 300 do topo  917 op | GREEN  517 RED  400 (56.4%) | total   -419.5 USD (lote 0,01) | PF 0.91 | pior queda  560.2 USD | meses negativos 6/7
+SL 1100, ao ganhar 800 sobe stop a 500 do topo  910 op | GREEN  516 RED  394 (56.7%) | total   -348.5 USD (lote 0,01) | PF 0.92 | pior queda  503.1 USD | meses negativos 5/7
+SL 1100, ao ganhar 800 sobe stop a 800 do topo  891 op | GREEN  491 RED  400 (55.1%) | total   -427.7 USD (lote 0,01) | PF 0.90 | pior queda  602.5 USD | meses negativos 6/7
+SL 1100, ao ganhar 800 sobe stop a 1100 do topo  861 op | GREEN  359 RED  502 (41.7%) | total   -325.3 USD (lote 0,01) | PF 0.93 | pior queda  504.5 USD | meses negativos 4/7
+SL 1100, ao ganhar 1100 sobe stop a 300 do topo  849 op | GREEN  414 RED  435 (48.8%) | total   -542.3 USD (lote 0,01) | PF 0.89 | pior queda  693.6 USD | meses negativos 7/7
+SL 1100, ao ganhar 1100 sobe stop a 500 do topo  847 op | GREEN  413 RED  434 (48.8%) | total   -586.8 USD (lote 0,01) | PF 0.88 | pior queda  724.8 USD | meses negativos 7/7
+SL 1100, ao ganhar 1100 sobe stop a 800 do topo  839 op | GREEN  412 RED  427 (49.1%) | total   -484.8 USD (lote 0,01) | PF 0.90 | pior queda  589.4 USD | meses negativos 6/7
+SL 1100, ao ganhar 1100 sobe stop a 1100 do topo  821 op | GREEN  385 RED  436 (46.9%) | total   -461.4 USD (lote 0,01) | PF 0.90 | pior queda  662.6 USD | meses negativos 6/7
+SL 1100, ao ganhar 1300 sobe stop a 300 do topo  818 op | GREEN  366 RED  452 (44.7%) | total   -541.2 USD (lote 0,01) | PF 0.89 | pior queda  691.8 USD | meses negativos 6/7
+SL 1100, ao ganhar 1300 sobe stop a 500 do topo  818 op | GREEN  366 RED  452 (44.7%) | total   -541.2 USD (lote 0,01) | PF 0.89 | pior queda  691.8 USD | meses negativos 6/7
+SL 1100, ao ganhar 1300 sobe stop a 800 do topo  818 op | GREEN  366 RED  452 (44.7%) | total   -541.2 USD (lote 0,01) | PF 0.89 | pior queda  691.8 USD | meses negativos 6/7
+SL 1100, ao ganhar 1300 sobe stop a 1100 do topo  818 op | GREEN  366 RED  452 (44.7%) | total   -541.2 USD (lote 0,01) | PF 0.89 | pior queda  691.8 USD | meses negativos 6/7
+Custo 0,40 USD por operacao (spread). Entrada na abertura da M15 seguinte ao sinal; stop/TP/stop movel simulados em M1 (stop checado antes do alvo). Requer bt.py e o CSV no mesmo diretorio.
