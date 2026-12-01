@@ -161,7 +161,7 @@ void Lvl(const string id,datetime a,datetime b,double price,color c,ENUM_LINE_ST
    ObjectSetInteger(0,n,OBJPROP_SELECTABLE,false);
 }
 //--- Painel padrao (estilo NQ HULL21): canto superior esquerdo, fundo escuro, rotulo | valor.
-void PLabel(const string key,int x,int y,const string txt,color c,int size=9,const string font="Tahoma",ENUM_ANCHOR_POINT anc=ANCHOR_LEFT_UPPER)
+void PLabel(const string key,int x,int y,const string txt,color c,int size=9,const string font="Segoe UI",ENUM_ANCHOR_POINT anc=ANCHOR_LEFT_UPPER)
 {
    string n=g_prefix+"P_"+key;
    if(ObjectFind(0,n)<0)
@@ -198,8 +198,8 @@ void DrawPanel()
    const color BG=C'22,24,30', LINE=C'55,60,70', LBL=C'150,155,165', TXT=clrWhite;
    PBox("BG",X,Y,W,12+RH*11,BG,LINE);
    // titulo: nome + simbolo + tempo grafico
-   PLabel("T1",LX,Y+8,"NG4 BUSCA H1",TXT,10,"Tahoma Bold");
-   PLabel("T2",X+W-10,Y+11,_Symbol+"  "+StringSubstr(EnumToString(_Period),7),LBL,8,"Tahoma",ANCHOR_RIGHT_UPPER);
+   PLabel("T1",LX,Y+8,"NG4 BUSCA H1",TXT,10,"Segoe UI Semibold");
+   PLabel("T2",X+W-10,Y+11,_Symbol+"  "+StringSubstr(EnumToString(_Period),7),LBL,8,"Segoe UI",ANCHOR_RIGHT_UPPER);
    PBox("SEP0",X+8,Y+8+RH+6,W-16,1,LINE,LINE);
    int y=Y+12+RH+4;
    // tendencia H4 (EMA50 x EMA200; diferenca < 0,2% = lateral)
