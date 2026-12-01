@@ -1,0 +1,246 @@
+//+------------------------------------------------------------------+
+//| NEXUS GOLD 1 - ROMPIMENTO 3TF (Bollinger M15+M30+H1, a favor do H4)   |
+//| XAUUSD M15 - sinais so em vela FECHADA (sem repintura).          |
+//| Operacao SIMULADA no grafico: nao envia ordens.                  |
+//+------------------------------------------------------------------+
+#property copyright "Nexus - indicador original (2026)"
+#property version   "1.00"
+#property description "Rompimento nas bandas M15/M30/H1 a favor do H1 e do H4. SL 1100, alvo 1 1600, móvel 1100"
+#property indicator_chart_window
+#property indicator_buffers 5
+#property indicator_plots   5
+#property indicator_label1 "Banda superior M15"
+#property indicator_type1  DRAW_LINE
+#property indicator_color1 clrDodgerBlue
+#property indicator_label2 "Media M15"
+#property indicator_type2  DRAW_LINE
+#property indicator_color2 clrDarkOrange
+#property indicator_label3 "Banda inferior M15"
+#property indicator_type3  DRAW_LINE
+#property indicator_color3 clrDodgerBlue
+#property indicator_label4 "BUY"
+#property indicator_type4  DRAW_ARROW
+#property indicator_color4 clrLime
+#property indicator_width4 2
+#property indicator_label5 "SELL"
+#property indicator_type5  DRAW_ARROW
+#property indicator_color5 clrTomato
+#property indicator_width5 2
+
+input group "=== Saída (pontos: 100 = 1,00 no preço do ouro) ==="
+input int    InpSLPts      = 1100;   // Stop loss (pontos)
+input int    InpTP1Pts     = 1600;   // Primeiro alvo: ao atingir, stop vai para a entrada
+input int    InpTrailPts   = 1100;   // Depois do 1º alvo: stop móvel a X pontos do topo/fundo
+input int    InpMaxBars    = 192;    // Máximo de velas M15 aberta (fecha no preço)
+input int    InpCustoPts   = 40;     // Custo estimado por operação (spread+derrapagem)
+input group "=== Sinal ==="
+input double InpNearPct    = 10.0;   // Distância máx. da banda para contar como toque (% da largura)
+input bool   InpFiltroH4   = true;   // Só a favor da tendência H4 (EMA50 x EMA200) - testado
+input group "=== Exibição ==="
+input bool   InpShowBands  = true;   // Mostrar Bandas de Bollinger M15
+input bool   InpShowLevels = true;   // Mostrar Entrada / SL / Alvo da operação aberta
+input bool   InpShowResult = true;   // Mostrar resultado (+pts / x -pts) em cada seta
+input bool   InpPanel      = true;   // Mostrar painel
+input int    InpHistBars   = 5000;   // Velas de histórico calculadas
+input group "=== Alertas ==="
+input bool   InpSound      = true;   // Som no sinal
+input string InpSoundFile  = "alert.wav"; // Arquivo de som
+input bool   InpAlert      = false;  // Janela de alerta
+input bool   InpPush       = false;  // Notificação no celular (MT5 mobile)
+
+double BUp[],BMid[],BLo[],BBuy[],BSell[];
+int hBB15,hBB30,hBB60,hE50,hE200;
+string g_prefix; datetime g_lastBar=0, g_lastAlert=0;
+int g_green=0,g_red=0,g_neutral=0,g_open=0; double g_net=0;
+
+int OnInit()
+{
+   if(_Period!=PERIOD_M15){ Alert("Nexus Gold 1 Rompimento 3TF: use no gráfico M15 (testado só em M15)."); return INIT_PARAMETERS_INCORRECT; }
+   if(InpSLPts<=0 || InpTP1Pts<=0 || InpTrailPts<=0 || InpMaxBars<1) return INIT_PARAMETERS_INCORRECT;
+   SetIndexBuffer(0,BUp); SetIndexBuffer(1,BMid); SetIndexBuffer(2,BLo); SetIndexBuffer(3,BBuy); SetIndexBuffer(4,BSell);
+   for(int p=0;p<5;p++) PlotIndexSetDouble(p,PLOT_EMPTY_VALUE,EMPTY_VALUE);
+   PlotIndexSetInteger(3,PLOT_ARROW,233); PlotIndexSetInteger(4,PLOT_ARROW,234);
+   hBB15=iBands(_Symbol,PERIOD_M15,20,0,2.0,PRICE_CLOSE);
+   hBB30=iBands(_Symbol,PERIOD_M30,20,0,2.0,PRICE_CLOSE);
+   hBB60=iBands(_Symbol,PERIOD_H1 ,20,0,2.0,PRICE_CLOSE);
+   hE50 =iMA(_Symbol,PERIOD_H4,50 ,0,MODE_EMA,PRICE_CLOSE);
+   hE200=iMA(_Symbol,PERIOD_H4,200,0,MODE_EMA,PRICE_CLOSE);
+   if(hBB15==INVALID_HANDLE||hBB30==INVALID_HANDLE||hBB60==INVALID_HANDLE||hE50==INVALID_HANDLE||hE200==INVALID_HANDLE) return INIT_FAILED;
+   g_prefix="NG1_"+IntegerToString((long)ChartID())+"_";
+   IndicatorSetString(INDICATOR_SHORTNAME,"Nexus Gold 1 Rompimento 3TF");
+   return INIT_SUCCEEDED;
+}
+void OnDeinit(const int r)
+{
+   IndicatorRelease(hBB15);IndicatorRelease(hBB30);IndicatorRelease(hBB60);IndicatorRelease(hE50);IndicatorRelease(hE200);
+   ObjectsDeleteAll(0,g_prefix);
+}
+//--- ultima vela FECHADA de tf no instante 'at'
+int ClosedShift(ENUM_TIMEFRAMES tf,datetime at)
+{
+   int s=iBarShift(_Symbol,tf,at-1,false); if(s<0) return -1;
+   if(iTime(_Symbol,tf,s)+PeriodSeconds(tf)>at) s++;
+   return s;
+}
+double Buf(int h,int buf,int shift){ double a[1]; if(shift<0||CopyBuffer(h,buf,shift,1,a)!=1) return EMPTY_VALUE; return a[0]; }
+//--- bandas (0 media,1 sup,2 inf) da ultima vela fechada de tf em 'at'
+bool BandsAt(int h,ENUM_TIMEFRAMES tf,datetime at,double &up,double &mid,double &lo)
+{
+   int s=ClosedShift(tf,at); mid=Buf(h,0,s); up=Buf(h,1,s); lo=Buf(h,2,s);
+   return (mid!=EMPTY_VALUE && up!=EMPTY_VALUE && lo!=EMPTY_VALUE && up>lo);
+}
+//--- tendencia H4: +1 EMA50>EMA200, -1 abaixo, 0 sem dado
+int TrendH4(datetime at)
+{
+   int s=ClosedShift(PERIOD_H4,at); double a=Buf(hE50,0,s), b=Buf(hE200,0,s);
+   if(a==EMPTY_VALUE||b==EMPTY_VALUE) return 0; return a>b?1:(a<b?-1:0);
+}
+double Body(const double o,const double h,const double l,const double c){ double r=h-l; return r>0?(c-o)/r:0; }
+
+//--- BUY: vela M15 fechada chega perto da banda SUPERIOR de M15, M30 e H1, fecha DENTRO da banda M15,
+//--- media H1 subindo vs 4h antes e (opcional) H4 em alta. SELL = espelho.
+int Signal(const int i,const datetime &time[],const double &open[],const double &high[],const double &low[],const double &close[])
+{
+   datetime at=time[i]+PeriodSeconds();
+   double u[3],m[3],l[3];
+   if(!BandsAt(hBB15,PERIOD_M15,at,u[0],m[0],l[0])) return 0;
+   if(!BandsAt(hBB30,PERIOD_M30,at,u[1],m[1],l[1])) return 0;
+   if(!BandsAt(hBB60,PERIOD_H1 ,at,u[2],m[2],l[2])) return 0;
+   bool nU=true,nL=true;
+   for(int k=0;k<3;k++){ double t=(u[k]-l[k])*InpNearPct/100.0; if(high[i]<u[k]-t) nU=false; if(low[i]>l[k]+t) nL=false; }
+   double u4,m4,l4; if(!BandsAt(hBB60,PERIOD_H1,at-4*3600,u4,m4,l4)) return 0;
+   int tr=TrendH4(at);
+   if(nU && !nL && close[i]<u[0] && m[2]>m4 && (!InpFiltroH4 || tr==1))  return 1;
+   if(nL && !nU && close[i]>l[0] && m[2]<m4 && (!InpFiltroH4 || tr==-1)) return -1;
+   return 0;
+}
+
+void Txt(const string id,datetime t,double price,string label,color c,int size=8)
+{
+   string n=g_prefix+id; ObjectDelete(0,n);
+   if(!ObjectCreate(0,n,OBJ_TEXT,0,t,price)) return;
+   ObjectSetString(0,n,OBJPROP_TEXT,label); ObjectSetString(0,n,OBJPROP_FONT,"Tahoma");
+   ObjectSetInteger(0,n,OBJPROP_FONTSIZE,size); ObjectSetInteger(0,n,OBJPROP_COLOR,c);
+   ObjectSetInteger(0,n,OBJPROP_ANCHOR,ANCHOR_LEFT); ObjectSetInteger(0,n,OBJPROP_HIDDEN,true);
+   ObjectSetInteger(0,n,OBJPROP_SELECTABLE,false);
+}
+void Lvl(const string id,datetime a,datetime b,double price,color c,ENUM_LINE_STYLE st)
+{
+   string n=g_prefix+id; ObjectDelete(0,n);
+   if(!ObjectCreate(0,n,OBJ_TREND,0,a,price,b,price)) return;
+   ObjectSetInteger(0,n,OBJPROP_COLOR,c); ObjectSetInteger(0,n,OBJPROP_STYLE,st);
+   ObjectSetInteger(0,n,OBJPROP_RAY_RIGHT,false); ObjectSetInteger(0,n,OBJPROP_HIDDEN,true);
+   ObjectSetInteger(0,n,OBJPROP_SELECTABLE,false);
+}
+void HUD(const string key,int y,string label,color c,int size=9)
+{
+   string n=g_prefix+"HUD_"+key;
+   if(ObjectFind(0,n)<0)
+   {
+      ObjectCreate(0,n,OBJ_LABEL,0,0,0);
+      ObjectSetInteger(0,n,OBJPROP_CORNER,CORNER_RIGHT_UPPER); ObjectSetInteger(0,n,OBJPROP_ANCHOR,ANCHOR_RIGHT_UPPER);
+      ObjectSetInteger(0,n,OBJPROP_XDISTANCE,16); ObjectSetString(0,n,OBJPROP_FONT,"Tahoma");
+      ObjectSetInteger(0,n,OBJPROP_HIDDEN,true); ObjectSetInteger(0,n,OBJPROP_SELECTABLE,false);
+   }
+   ObjectSetInteger(0,n,OBJPROP_YDISTANCE,y); ObjectSetInteger(0,n,OBJPROP_COLOR,c);
+   ObjectSetInteger(0,n,OBJPROP_FONTSIZE,size); ObjectSetString(0,n,OBJPROP_TEXT,label);
+}
+
+//--- Simulacao: entrada na abertura da vela seguinte ao sinal; SL fixo; no 1o alvo o stop vai
+//--- para a entrada e passa a seguir o preco a InpTrailPts. Vela que toca stop e alvo = stop (conservador).
+void Simulate(const int total,const datetime &time[],const double &open[],const double &high[],
+              const double &low[],const double &close[])
+{
+   ObjectsDeleteAll(0,g_prefix+"R_"); ObjectsDeleteAll(0,g_prefix+"L_");
+   g_green=g_red=g_neutral=g_open=0; g_net=0;
+   int i=MathMax(1,total-InpHistBars);
+   while(i<total-1)
+   {
+      int d=(BBuy[i]!=EMPTY_VALUE)?1:((BSell[i]!=EMPTY_VALUE)?-1:0);
+      if(d==0){ i++; continue; }
+      int e=i+1; double en=open[e], sl=en-d*InpSLPts*_Point, tp1=en+d*InpTP1Pts*_Point, best=en;
+      bool hit=false, closed=false; double res=0; int j=e;
+      for(; j<total-1; j++)
+      {
+         if(d==1 ? low[j]<=sl : high[j]>=sl){ res=d*(sl-en); closed=true; break; }
+         if(!hit && (d==1 ? high[j]>=tp1 : low[j]<=tp1)){ hit=true; if((en-sl)*d>0) sl=en; }
+         best = d==1 ? MathMax(best,high[j]) : MathMin(best,low[j]);
+         if(hit){ double ns=best-d*InpTrailPts*_Point; if((ns-sl)*d>0) sl=ns; }
+         if(j-e+1>=InpMaxBars){ res=d*(close[j]-en); closed=true; break; }
+      }
+      string id=IntegerToString((long)time[i]);
+      if(closed)
+      {
+         double pts=res/_Point-InpCustoPts; g_net+=pts; int r=(int)MathRound(pts);
+         if(r>0) g_green++; else if(r<0) g_red++; else g_neutral++;
+         if(InpShowResult)
+         {
+            double off=(high[i]-low[i])+_Point*150;
+            double y = d==1 ? low[i]-off : high[i]+off;
+            Txt("R_"+id,time[i],y,(r>0?"+":(r<0?"x ":""))+IntegerToString(r)+" pts",(r>0?clrLimeGreen:(r<0?clrTomato:clrSilver)));
+         }
+         i=j+1;
+      }
+      else
+      {
+         g_open=1;
+         if(InpShowLevels)
+         {
+            datetime end=time[total-1]+PeriodSeconds()*6;
+            Lvl("L_ENT",time[e],end,en,clrDodgerBlue,STYLE_DOT);
+            Lvl("L_SL",time[e],end,sl,clrTomato,STYLE_DASH);
+            Txt("L_TENT",end,en,"ENT "+DoubleToString(en,_Digits),clrDodgerBlue);
+            Txt("L_TSL",end,sl,(hit?"STOP MÓVEL ":"SL ")+DoubleToString(sl,_Digits),clrTomato);
+            if(!hit){ Lvl("L_TP1",time[e],end,tp1,clrLimeGreen,STYLE_DASH);
+                      Txt("L_TTP1",end,tp1,"ALVO 1 "+DoubleToString(tp1,_Digits),clrLimeGreen); }
+         }
+         break;
+      }
+   }
+}
+
+int OnCalculate(const int total,const int prev,const datetime &time[],const double &open[],
+                const double &high[],const double &low[],const double &close[],
+                const long &tv[],const long &vol[],const int &spr[])
+{
+   if(BarsCalculated(hBB15)<21||BarsCalculated(hBB30)<21||BarsCalculated(hBB60)<21||BarsCalculated(hE200)<201) return 0;
+   int start=(prev>0)?prev-1:MathMax(30,total-InpHistBars);
+   if(prev==0)
+   {
+      ArrayInitialize(BBuy,EMPTY_VALUE); ArrayInitialize(BSell,EMPTY_VALUE);
+      ArrayInitialize(BUp,EMPTY_VALUE); ArrayInitialize(BMid,EMPTY_VALUE); ArrayInitialize(BLo,EMPTY_VALUE);
+   }
+   for(int i=start;i<total;i++)
+   {
+      BBuy[i]=EMPTY_VALUE; BSell[i]=EMPTY_VALUE;
+      double u,m,l;
+      if(InpShowBands && BandsAt(hBB15,PERIOD_M15,time[i]+PeriodSeconds(),u,m,l) && i<total-1){ BUp[i]=u; BMid[i]=m; BLo[i]=l; }
+      else { BUp[i]=BMid[i]=BLo[i]=EMPTY_VALUE; }
+      if(i>=total-1) continue;                         // so vela fechada
+      int d=Signal(i,time,open,high,low,close);
+      double off=(high[i]-low[i])*0.3+_Point*50;
+      if(d==1)  BBuy[i]=low[i]-off;
+      if(d==-1) BSell[i]=high[i]+off;
+      if(d!=0 && i==total-2 && prev>0 && time[i]!=g_lastAlert)
+      {
+         g_lastAlert=time[i];
+         string msg=StringFormat("Nexus Gold 1 Rompimento 3TF %s %s - entrada na abertura da próxima vela",_Symbol,d==1?"BUY":"SELL");
+         if(InpSound) PlaySound(InpSoundFile);
+         if(InpAlert) Alert(msg);
+         if(InpPush)  SendNotification(msg);
+      }
+   }
+   if(time[total-1]!=g_lastBar){ g_lastBar=time[total-1]; Simulate(total,time,open,high,low,close); }
+   if(InpPanel)
+   {
+      HUD("TITLE",15,"Nexus Gold 1 Rompimento 3TF | M15",clrWhite,9);
+      HUD("GREEN",37,"GREEN: "+IntegerToString(g_green),clrLimeGreen,9);
+      HUD("RED",56,"RED: "+IntegerToString(g_red),clrTomato,9);
+      int net=(int)MathRound(g_net);
+      HUD("TOTAL",78,"TOTAL: "+(net>=0?"+":"")+IntegerToString(net)+" pts",(net>=0?clrLimeGreen:clrTomato),10);
+      HUD("OPS",100,"Fechadas: "+IntegerToString(g_green+g_red+g_neutral)+" | Aberta: "+IntegerToString(g_open),clrSilver,8);
+      HUD("NOTE",118,"Simulado | SL "+IntegerToString(InpSLPts)+" | Alvo1 "+IntegerToString(InpTP1Pts)+" | Móvel "+IntegerToString(InpTrailPts),clrSilver,7);
+   }
+   ChartRedraw(0);
+   return total;
+}
