@@ -1,4 +1,4 @@
-﻿﻿// NEXUS QUANT - INDICADOR CUSTOMIZADO MT5 (SEM TRADING)
+﻿// NEXUS QUANT - INDICADOR CUSTOMIZADO MT5 (SEM TRADING)
 // Sinais fechados da pesquisa: seta no candle SEGUINTE ao sinal.
 // REGRA: nenhum trade, ordem, ordem pendente ou alteracao de posicao.
 // MQL5 port experimental: compilar/testar no MetaEditor antes de usar.
