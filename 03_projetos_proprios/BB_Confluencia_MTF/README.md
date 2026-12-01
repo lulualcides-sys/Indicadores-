@@ -42,3 +42,9 @@ Com stop em ATR, a "correção" perdia; em pontos fixos passa — sensível à f
 
 ## rev10 — filtros de sessão/volatilidade/dia da semana (filt.py)
 Nenhum filtro que melhorou o treino melhorou também o teste de forma consistente (ex.: correção 'sem segunda' PF treino 1,32 → teste 1,14 < sem filtro 1,19; momentum 'vol. baixa' 1,48 → 1,02). Filtros rejeitados: seriam overfitting.
+
+## rev11 — stop móvel só depois do TP1 (tp1trail.py, 96 testes)
+Resultado ≈ igual às saídas anteriores, não melhor. Realizar 1/2 no TP1 piorou em todas as estratégias.
+- 3TF: TP1 1600 → trail 1100: +2122, queda 311, 7/7 anos (vs fixo 1100/3300 ~+2270, queda ~380).
+- Correção H4: melhor +1277 (pior que trail 3000/1500 anterior: +1583).
+- Momentum: TP1 2200 → trail 800: +1077, queda 292, 6/7 (vs trail 2200/1100: +1022, queda 199, 7/7).

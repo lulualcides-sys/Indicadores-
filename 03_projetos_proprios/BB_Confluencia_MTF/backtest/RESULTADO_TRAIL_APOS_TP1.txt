@@ -1,0 +1,102 @@
+
+== 1_Rompimento_3TF SL 1100
+  TP1 1100 -> trail 800                    op 2818  51% | total  +1632 queda  320 | treino PF 1.02 teste PF 1.16 | anos+ 6/7
+  TP1 1100 -> trail 1100                   op 2531  49% | total  +1922 queda  334 | treino PF 1.06 teste PF 1.19 | anos+ 7/7
+  TP1 1100 -> trail 1500                   op 2282  39% | total  +2034 queda  323 | treino PF 1.07 teste PF 1.22 | anos+ 7/7
+  TP1 1100 -> trail 2200                   op 2042  28% | total  +2263 queda  339 | treino PF 1.09 teste PF 1.27 | anos+ 6/7
+  TP1 1600 -> trail 800                    op 2519  43% | total  +2047 queda  313 | treino PF 1.04 teste PF 1.18 | anos+ 6/7
+  TP1 1600 -> trail 1100                   op 2341  43% | total  +2122 queda  311 | treino PF 1.06 teste PF 1.19 | anos+ 7/7
+  TP1 1600 -> trail 1500                   op 2159  43% | total  +1819 queda  320 | treino PF 1.03 teste PF 1.19 | anos+ 6/7
+  TP1 1600 -> trail 2200                   op 1930  32% | total  +2064 queda  329 | treino PF 1.04 teste PF 1.25 | anos+ 5/7
+  TP1 2200 -> trail 800                    op 2254  37% | total  +2165 queda  380 | treino PF 1.05 teste PF 1.18 | anos+ 7/7
+  TP1 2200 -> trail 1100                   op 2150  36% | total  +2036 queda  423 | treino PF 1.04 teste PF 1.19 | anos+ 6/7
+  TP1 2200 -> trail 1500                   op 2036  36% | total  +1875 queda  398 | treino PF 1.02 teste PF 1.20 | anos+ 5/7
+  TP1 2200 -> trail 2200                   op 1860  36% | total  +2085 queda  483 | treino PF 1.02 teste PF 1.25 | anos+ 6/7
+  TP1 3300 -> trail 800                    op 1978  31% | total  +2216 queda  438 | treino PF 1.06 teste PF 1.19 | anos+ 6/7
+  TP1 3300 -> trail 1100                   op 1938  31% | total  +2042 queda  543 | treino PF 1.02 teste PF 1.20 | anos+ 4/7
+  TP1 3300 -> trail 1500                   op 1873  30% | total  +1905 queda  499 | treino PF 1.02 teste PF 1.19 | anos+ 5/7
+  TP1 3300 -> trail 2200                   op 1779  31% | total  +2179 queda  461 | treino PF 1.05 teste PF 1.22 | anos+ 6/7
+  1/2 no TP1, TP1 1100 -> trail 800        op 2818  51% | total   +682 queda  334 | treino PF 1.00 teste PF 1.07 | anos+ 5/7
+  1/2 no TP1, TP1 1100 -> trail 1100       op 2531  51% | total   +823 queda  347 | treino PF 1.03 teste PF 1.08 | anos+ 7/7
+  1/2 no TP1, TP1 1100 -> trail 1500       op 2282  52% | total   +962 queda  336 | treino PF 1.05 teste PF 1.09 | anos+ 7/7
+  1/2 no TP1, TP1 1100 -> trail 2200       op 2042  51% | total   +981 queda  286 | treino PF 1.03 teste PF 1.13 | anos+ 5/7
+  1/2 no TP1, TP1 1600 -> trail 800        op 2519  43% | total  +1253 queda  323 | treino PF 1.01 teste PF 1.12 | anos+ 6/7
+  1/2 no TP1, TP1 1600 -> trail 1100       op 2341  43% | total  +1233 queda  313 | treino PF 1.01 teste PF 1.12 | anos+ 5/7
+  1/2 no TP1, TP1 1600 -> trail 1500       op 2159  43% | total  +1007 queda  321 | treino PF 1.01 teste PF 1.11 | anos+ 5/7
+  1/2 no TP1, TP1 1600 -> trail 2200       op 1930  43% | total  +1142 queda  290 | treino PF 0.99 teste PF 1.16 | anos+ 5/7
+  1/2 no TP1, TP1 2200 -> trail 800        op 2254  37% | total  +1457 queda  373 | treino PF 1.03 teste PF 1.13 | anos+ 6/7
+  1/2 no TP1, TP1 2200 -> trail 1100       op 2150  36% | total  +1228 queda  450 | treino PF 1.00 teste PF 1.12 | anos+ 5/7
+  1/2 no TP1, TP1 2200 -> trail 1500       op 2036  36% | total  +1136 queda  382 | treino PF 1.01 teste PF 1.12 | anos+ 4/7
+  1/2 no TP1, TP1 2200 -> trail 2200       op 1860  36% | total  +1256 queda  490 | treino PF 0.99 teste PF 1.17 | anos+ 5/7
+  1/2 no TP1, TP1 3300 -> trail 800        op 1978  31% | total  +1779 queda  434 | treino PF 1.06 teste PF 1.15 | anos+ 6/7
+  1/2 no TP1, TP1 3300 -> trail 1100       op 1938  31% | total  +1547 queda  577 | treino PF 1.02 teste PF 1.15 | anos+ 4/7
+  1/2 no TP1, TP1 3300 -> trail 1500       op 1873  30% | total  +1350 queda  532 | treino PF 1.03 teste PF 1.13 | anos+ 5/7
+  1/2 no TP1, TP1 3300 -> trail 2200       op 1779  31% | total  +1612 queda  488 | treino PF 1.05 teste PF 1.16 | anos+ 6/7
+
+== 2_Correcao_BB_H4 SL 1100
+  TP1 1100 -> trail 800                    op 1464  52% | total   +788 queda  257 | treino PF 1.13 teste PF 1.08 | anos+ 5/7
+  TP1 1100 -> trail 1100                   op 1360  50% | total   +774 queda  289 | treino PF 1.14 teste PF 1.08 | anos+ 5/7
+  TP1 1100 -> trail 1500                   op 1267  38% | total   +989 queda  262 | treino PF 1.16 teste PF 1.13 | anos+ 4/7
+  TP1 1100 -> trail 2200                   op 1167  29% | total  +1241 queda  272 | treino PF 1.25 teste PF 1.15 | anos+ 5/7
+  TP1 1600 -> trail 800                    op 1331  42% | total   +674 queda  455 | treino PF 1.10 teste PF 1.06 | anos+ 3/7
+  TP1 1600 -> trail 1100                   op 1271  43% | total   +907 queda  311 | treino PF 1.12 teste PF 1.11 | anos+ 4/7
+  TP1 1600 -> trail 1500                   op 1196  43% | total  +1176 queda  318 | treino PF 1.13 teste PF 1.17 | anos+ 4/7
+  TP1 1600 -> trail 2200                   op 1105  34% | total  +1146 queda  319 | treino PF 1.18 teste PF 1.15 | anos+ 5/7
+  TP1 2200 -> trail 800                    op 1229  38% | total  +1056 queda  308 | treino PF 1.20 teste PF 1.08 | anos+ 6/7
+  TP1 2200 -> trail 1100                   op 1199  38% | total  +1038 queda  332 | treino PF 1.19 teste PF 1.08 | anos+ 5/7
+  TP1 2200 -> trail 1500                   op 1156  38% | total  +1080 queda  321 | treino PF 1.15 teste PF 1.12 | anos+ 4/7
+  TP1 2200 -> trail 2200                   op 1084  38% | total  +1111 queda  329 | treino PF 1.20 teste PF 1.12 | anos+ 5/7
+  TP1 3300 -> trail 800                    op 1117  32% | total  +1225 queda  372 | treino PF 1.23 teste PF 1.10 | anos+ 5/7
+  TP1 3300 -> trail 1100                   op 1106  32% | total  +1277 queda  345 | treino PF 1.24 teste PF 1.10 | anos+ 5/7
+  TP1 3300 -> trail 1500                   op 1091  32% | total  +1244 queda  322 | treino PF 1.19 teste PF 1.13 | anos+ 5/7
+  TP1 3300 -> trail 2200                   op 1052  33% | total  +1143 queda  341 | treino PF 1.20 teste PF 1.11 | anos+ 5/7
+  1/2 no TP1, TP1 1100 -> trail 800        op 1464  52% | total   +417 queda  270 | treino PF 1.11 teste PF 1.01 | anos+ 3/7
+  1/2 no TP1, TP1 1100 -> trail 1100       op 1360  51% | total   +320 queda  284 | treino PF 1.10 teste PF 1.00 | anos+ 4/7
+  1/2 no TP1, TP1 1100 -> trail 1500       op 1267  52% | total   +485 queda  238 | treino PF 1.13 teste PF 1.03 | anos+ 4/7
+  1/2 no TP1, TP1 1100 -> trail 2200       op 1167  51% | total   +599 queda  235 | treino PF 1.18 teste PF 1.04 | anos+ 5/7
+  1/2 no TP1, TP1 1600 -> trail 800        op 1331  42% | total   +328 queda  600 | treino PF 1.07 teste PF 1.02 | anos+ 2/7
+  1/2 no TP1, TP1 1600 -> trail 1100       op 1271  43% | total   +490 queda  364 | treino PF 1.08 teste PF 1.05 | anos+ 4/7
+  1/2 no TP1, TP1 1600 -> trail 1500       op 1196  43% | total   +674 queda  321 | treino PF 1.10 teste PF 1.08 | anos+ 4/7
+  1/2 no TP1, TP1 1600 -> trail 2200       op 1105  43% | total   +671 queda  284 | treino PF 1.16 teste PF 1.06 | anos+ 5/7
+  1/2 no TP1, TP1 2200 -> trail 800        op 1229  38% | total   +844 queda  325 | treino PF 1.15 teste PF 1.06 | anos+ 5/7
+  1/2 no TP1, TP1 2200 -> trail 1100       op 1199  38% | total   +871 queda  337 | treino PF 1.16 teste PF 1.07 | anos+ 5/7
+  1/2 no TP1, TP1 2200 -> trail 1500       op 1156  38% | total   +876 queda  304 | treino PF 1.14 teste PF 1.09 | anos+ 5/7
+  1/2 no TP1, TP1 2200 -> trail 2200       op 1084  38% | total   +916 queda  276 | treino PF 1.19 teste PF 1.08 | anos+ 5/7
+  1/2 no TP1, TP1 3300 -> trail 800        op 1117  32% | total  +1101 queda  388 | treino PF 1.20 teste PF 1.09 | anos+ 5/7
+  1/2 no TP1, TP1 3300 -> trail 1100       op 1106  32% | total  +1120 queda  375 | treino PF 1.21 teste PF 1.09 | anos+ 5/7
+  1/2 no TP1, TP1 3300 -> trail 1500       op 1091  32% | total  +1082 queda  321 | treino PF 1.19 teste PF 1.10 | anos+ 5/7
+  1/2 no TP1, TP1 3300 -> trail 2200       op 1052  33% | total  +1050 queda  319 | treino PF 1.21 teste PF 1.09 | anos+ 5/7
+
+== 3_Momentum_Londres_NY SL 1500
+  TP1 1100 -> trail 800                    op  755  59% | total   +586 queda  156 | treino PF 1.04 teste PF 1.23 | anos+ 5/7
+  TP1 1100 -> trail 1100                   op  733  57% | total   +537 queda  211 | treino PF 1.05 teste PF 1.20 | anos+ 5/7
+  TP1 1100 -> trail 1500                   op  710  43% | total   +348 queda  332 | treino PF 0.99 teste PF 1.17 | anos+ 5/7
+  TP1 1100 -> trail 2200                   op  679  32% | total    +79 queda  455 | treino PF 0.96 teste PF 1.09 | anos+ 3/7
+  TP1 1600 -> trail 800                    op  722  51% | total   +838 queda  246 | treino PF 1.07 teste PF 1.26 | anos+ 6/7
+  TP1 1600 -> trail 1100                   op  704  50% | total   +838 queda  274 | treino PF 1.07 teste PF 1.27 | anos+ 6/7
+  TP1 1600 -> trail 1500                   op  684  50% | total   +751 queda  251 | treino PF 1.06 teste PF 1.25 | anos+ 6/7
+  TP1 1600 -> trail 2200                   op  656  39% | total   +351 queda  401 | treino PF 0.99 teste PF 1.17 | anos+ 5/7
+  TP1 2200 -> trail 800                    op  677  46% | total  +1077 queda  292 | treino PF 1.09 teste PF 1.32 | anos+ 6/7
+  TP1 2200 -> trail 1100                   op  667  46% | total   +988 queda  285 | treino PF 1.10 teste PF 1.28 | anos+ 6/7
+  TP1 2200 -> trail 1500                   op  659  45% | total   +782 queda  278 | treino PF 1.06 teste PF 1.24 | anos+ 6/7
+  TP1 2200 -> trail 2200                   op  640  44% | total   +499 queda  402 | treino PF 1.00 teste PF 1.20 | anos+ 4/7
+  TP1 3300 -> trail 800                    op  648  41% | total   +841 queda  358 | treino PF 1.01 teste PF 1.28 | anos+ 5/7
+  TP1 3300 -> trail 1100                   op  642  41% | total   +834 queda  359 | treino PF 1.03 teste PF 1.26 | anos+ 6/7
+  TP1 3300 -> trail 1500                   op  635  41% | total   +893 queda  376 | treino PF 1.05 teste PF 1.27 | anos+ 6/7
+  TP1 3300 -> trail 2200                   op  627  41% | total   +827 queda  423 | treino PF 1.05 teste PF 1.25 | anos+ 5/7
+  1/2 no TP1, TP1 1100 -> trail 800        op  755  59% | total   +317 queda  162 | treino PF 1.01 teste PF 1.14 | anos+ 4/7
+  1/2 no TP1, TP1 1100 -> trail 1100       op  733  58% | total   +244 queda  232 | treino PF 1.00 teste PF 1.12 | anos+ 5/7
+  1/2 no TP1, TP1 1100 -> trail 1500       op  710  59% | total   +155 queda  278 | treino PF 0.98 teste PF 1.10 | anos+ 4/7
+  1/2 no TP1, TP1 1100 -> trail 2200       op  679  58% | total    -11 queda  376 | treino PF 0.94 teste PF 1.06 | anos+ 2/7
+  1/2 no TP1, TP1 1600 -> trail 800        op  722  51% | total   +525 queda  230 | treino PF 1.04 teste PF 1.17 | anos+ 5/7
+  1/2 no TP1, TP1 1600 -> trail 1100       op  704  50% | total   +482 queda  252 | treino PF 1.02 teste PF 1.17 | anos+ 5/7
+  1/2 no TP1, TP1 1600 -> trail 1500       op  684  50% | total   +443 queda  238 | treino PF 1.02 teste PF 1.16 | anos+ 5/7
+  1/2 no TP1, TP1 1600 -> trail 2200       op  656  50% | total   +214 queda  342 | treino PF 0.96 teste PF 1.14 | anos+ 4/7
+  1/2 no TP1, TP1 2200 -> trail 800        op  677  46% | total   +919 queda  277 | treino PF 1.09 teste PF 1.26 | anos+ 6/7
+  1/2 no TP1, TP1 2200 -> trail 1100       op  667  46% | total   +811 queda  274 | treino PF 1.08 teste PF 1.24 | anos+ 5/7
+  1/2 no TP1, TP1 2200 -> trail 1500       op  659  45% | total   +633 queda  261 | treino PF 1.03 teste PF 1.22 | anos+ 5/7
+  1/2 no TP1, TP1 2200 -> trail 2200       op  640  45% | total   +414 queda  400 | treino PF 0.96 teste PF 1.20 | anos+ 4/7
+  1/2 no TP1, TP1 3300 -> trail 800        op  648  41% | total   +827 queda  380 | treino PF 1.03 teste PF 1.26 | anos+ 5/7
+  1/2 no TP1, TP1 3300 -> trail 1100       op  642  41% | total   +805 queda  380 | treino PF 1.04 teste PF 1.25 | anos+ 6/7
+  1/2 no TP1, TP1 3300 -> trail 1500       op  635  41% | total   +851 queda  389 | treino PF 1.05 teste PF 1.26 | anos+ 6/7
+  1/2 no TP1, TP1 3300 -> trail 2200       op  627  41% | total   +839 queda  409 | treino PF 1.05 teste PF 1.26 | anos+ 5/7
