@@ -52,11 +52,12 @@
 #property indicator_color11 clrTomato
 #property indicator_width11 2
 
-enum EMode { MODE_PULLBACK=0, MODE_REVERSAO=1 };
+enum EMode { MODE_PULLBACK=0, MODE_REVERSAO=1, MODE_TOQUE_3TF=2 };
 
 input int     InpPeriod     = 20;     // Periodo BB
 input double  InpDev        = 2.0;    // Desvio padrao
-input EMode   InpMode       = MODE_PULLBACK; // Pullback na media (tendencia) ou reversao nas bandas
+input EMode   InpMode       = MODE_TOQUE_3TF; // Toque 3TF (padrao), Pullback ou Reversao
+input double  InpNearPct    = 10.0;   // Toque 3TF: distancia maxima da banda (% da largura da banda)
 input double  InpTrendPB    = 0.50;   // %B minimo/maximo de H1 e M30 para tendencia
 input bool    InpShowM15    = true;
 input bool    InpShowM30    = true;
@@ -154,6 +155,18 @@ int OnCalculate(const int total,const int prev,const datetime &time[],const doub
       {  // tendencia H1+M30, M15 testa a media e fecha a favor
          buy  = pb[2]>InpTrendPB && pb[1]>InpTrendPB && lw[0]<=mid[0] && cl[0]>mid[0];
          sell = pb[2]<1.0-InpTrendPB && pb[1]<1.0-InpTrendPB && hi[0]>=mid[0] && cl[0]<mid[0];
+      }
+      else if(InpMode==MODE_TOQUE_3TF)
+      {  // vela M15 fechada chegou perto da banda SUPERIOR das 3 -> SELL; da INFERIOR das 3 -> BUY
+         bool nearUp=true, nearLo=true;
+         for(int k=0;k<3;k++)
+         {
+            double tol=(up[k]-lo[k])*InpNearPct/100.0;
+            if(hi[0] < up[k]-tol) nearUp=false;
+            if(lw[0] > lo[k]+tol) nearLo=false;
+         }
+         sell = nearUp && !nearLo;
+         buy  = nearLo && !nearUp;
       }
       else
       {  // reversao: M15 rompe banda externa e volta para dentro, alinhado com M30 e H1 esticados
