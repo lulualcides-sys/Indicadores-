@@ -1,5 +1,7 @@
 # Nexus Gold M15 Trio — 3 indicadores separados (XAUUSD M15)
 
+> **APROVADO PELO USUÁRIO em 01/12/2026** — versão v1.00 rev2 (arquivos em `v1.00/`). Não alterar estes arquivos; mudanças futuras vão em `v1.10/`. Pendente: compilar no MetaEditor e validar em conta demo.
+
 Status: **código-fonte MT5 não compilado** (sem MetaEditor neste ambiente). Backtest em Python, não no MT5.
 Backtest e scripts: `../BB_Confluencia_MTF/backtest/` (entries.py, combo.py, port2.py).
 Dados: XAUUSD M1 02/01/2020–11/11/2026 (github.com/parshant65-lang), reamostrado em UTC. Custo 0,40 USD/op.
