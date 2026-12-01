@@ -185,7 +185,7 @@ void DrawPanel()
 {
    const int W=250, RH=19, Y=24;
    int cw=(int)ChartGetInteger(0,CHART_WIDTH_IN_PIXELS);
-   const int X=MathMax(0,cw-W-70), LX=X+12, VX=X+112;   // lado direito, antes da escala de precos
+   const int X=MathMax(0,cw-W-12), LX=X+12, VX=X+112;   // lado direito (largura ja exclui a escala de precos)
    const color BG=C'22,24,30', LINE=C'55,60,70', LBL=C'150,155,165', TXT=clrWhite;
    PBox("BG",X,Y,W,12+RH*11,BG,LINE);
    // titulo: nome + simbolo + tempo grafico
