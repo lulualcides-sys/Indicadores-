@@ -272,10 +272,12 @@ void Simulate(const int total,const datetime &time[],const double &open[],const 
             Txt("R_"+id,time[i],y,(r>0?"+":"")+IntegerToString(r)+" pts",(r>0?clrLimeGreen:(r<0?clrRed:clrSilver)));
             TradePath("R_"+id,time[e],en,time[j],en+d*res,(r>0?clrLimeGreen:clrRed));
          }
+         for(int k=i+1;k<=j && k<total;k++){ BBuy[k]=EMPTY_VALUE; BSell[k]=EMPTY_VALUE; }   // sinais durante a operacao: sem seta
          i=j+1;
       }
       else
       {
+         for(int k=i+1;k<total;k++){ BBuy[k]=EMPTY_VALUE; BSell[k]=EMPTY_VALUE; }
          g_open=1; g_dir=d; g_en=en; g_sl=sl; g_tp=tp1; g_tpLive=!hit;
          if(InpShowLevels)
          {
@@ -318,7 +320,7 @@ int OnCalculate(const int total,const int prev,const datetime &time[],const doub
       if(d!=0){ g_lastDir=d; g_lastSigT=time[i]+PeriodSeconds(); }
       if(d==1)  BBuy[i]=low[i];
       if(d==-1) BSell[i]=high[i];
-      if(d!=0 && i==total-2 && prev>0 && time[i]!=g_lastAlert)
+      if(d!=0 && g_dir==0 && i==total-2 && prev>0 && time[i]!=g_lastAlert)
       {
          g_lastAlert=time[i];
          string msg=StringFormat("Nexus Gold 3 Momentum Londres-NY %s %s - entrada na abertura da próxima vela",_Symbol,d==1?"BUY":"SELL");
