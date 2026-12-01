@@ -1,0 +1,28 @@
+
+== SEU JEITO: M15+M30 tocaram (tolerancia 0%), H1 ainda nao -> entra buscando banda do H1
+  SL 1300 / TP fixo 1100 (como no print)               op/mes 31.0  53% | 20-22 PF 0.86 | 2023 PF 0.88 | 24-26 PF 0.97 | total $-1063 | media/mes $ -13
+  SL 1300 / alvo = banda do H1                         op/mes 27.3  56% | 20-22 PF 0.94 | 2023 PF 0.81 | 24-26 PF 1.01 | total $ -366 | media/mes $  -4
+  SL 1300 / alvo = banda H1 ou 1100, o mais perto      op/mes 31.2  61% | 20-22 PF 0.94 | 2023 PF 0.80 | 24-26 PF 0.93 | total $-1025 | media/mes $ -12
+  SL 1300 / alvo banda H1 + H4 a favor                 op/mes 16.2  60% | 20-22 PF 1.02 | 2023 PF 0.86 | 24-26 PF 1.10 | total $ +356 | media/mes $  +4
+  SL 1300 / TP 1100 + H4 a favor                       op/mes 19.2  55% | 20-22 PF 1.01 | 2023 PF 0.98 | 24-26 PF 1.06 | total $ +319 | media/mes $  +4
+  SL 1300 / alvo banda H1 + H1 do lado (fecha abaixo/acima da media) op/mes 24.2  60% | 20-22 PF 0.94 | 2023 PF 0.77 | 24-26 PF 0.98 | total $ -506 | media/mes $  -6
+  SL 1300 / TP 1100 + H1 do lado (fecha abaixo/acima da media) op/mes 26.7  54% | 20-22 PF 0.92 | 2023 PF 0.72 | 24-26 PF 1.03 | total $ -494 | media/mes $  -6
+
+== SEU JEITO: M15+M30 tocaram (tolerancia 10%), H1 ainda nao -> entra buscando banda do H1
+  SL 1300 / TP fixo 1100 (como no print)               op/mes 43.3  54% | 20-22 PF 0.90 | 2023 PF 0.78 | 24-26 PF 0.96 | total $-1438 | media/mes $ -17
+  SL 1300 / alvo = banda do H1                         op/mes 38.3  56% | 20-22 PF 0.91 | 2023 PF 0.76 | 24-26 PF 1.00 | total $ -726 | media/mes $  -9
+  SL 1300 / alvo = banda H1 ou 1100, o mais perto      op/mes 45.8  61% | 20-22 PF 0.93 | 2023 PF 0.75 | 24-26 PF 0.92 | total $-1743 | media/mes $ -21
+  SL 1300 / alvo banda H1 + H4 a favor                 op/mes 24.2  60% | 20-22 PF 0.98 | 2023 PF 1.00 | 24-26 PF 1.07 | total $ +421 | media/mes $  +5
+  SL 1300 / TP 1100 + H4 a favor                       op/mes 27.3  55% | 20-22 PF 0.96 | 2023 PF 0.92 | 24-26 PF 1.01 | total $ -176 | media/mes $  -2
+  SL 1300 / alvo banda H1 + H1 do lado (fecha abaixo/acima da media) op/mes 36.4  60% | 20-22 PF 0.92 | 2023 PF 0.75 | 24-26 PF 0.98 | total $ -816 | media/mes $ -10
+  SL 1300 / TP 1100 + H1 do lado (fecha abaixo/acima da media) op/mes 38.2  54% | 20-22 PF 0.92 | 2023 PF 0.74 | 24-26 PF 0.99 | total $ -952 | media/mes $ -11
+
+== distancia minima ate a banda do H1
+  alvo banda H1, distancia >= 800 pts                  op/mes 17.7  46% | 20-22 PF 1.14 | 2023 PF 0.85 | 24-26 PF 1.02 | total $ +331 | media/mes $  +4
+  alvo banda H1, distancia >= 800 pts + H4             op/mes  9.2  50% | 20-22 PF 1.18 | 2023 PF 0.84 | 24-26 PF 1.16 | total $ +674 | media/mes $  +8
+  alvo banda H1, distancia >= 1100 pts                 op/mes 13.5  43% | 20-22 PF 1.02 | 2023 PF 1.09 | 24-26 PF 1.08 | total $ +535 | media/mes $  +7
+  alvo banda H1, distancia >= 1100 pts + H4            op/mes  6.9  47% | 20-22 PF 1.07 | 2023 PF 1.15 | 24-26 PF 1.23 | total $ +739 | media/mes $  +9
+  alvo banda H1, distancia >= 1500 pts                 op/mes  9.7  39% | 20-22 PF 1.00 | 2023 PF 1.29 | 24-26 PF 1.08 | total $ +475 | media/mes $  +6
+  alvo banda H1, distancia >= 1500 pts + H4            op/mes  4.6  43% | 20-22 PF 0.95 | 2023 PF 1.64 | 24-26 PF 1.24 | total $ +580 | media/mes $  +7
+  alvo banda H1, distancia >= 2000 pts                 op/mes  6.7  33% | 20-22 PF 0.72 | 2023 PF 0.66 | 24-26 PF 1.11 | total $ +216 | media/mes $  +3
+  alvo banda H1, distancia >= 2000 pts + H4            op/mes  3.2  37% | 20-22 PF 0.73 | 2023 PF 0.97 | 24-26 PF 1.22 | total $ +317 | media/mes $  +5
