@@ -32,6 +32,7 @@ input group "=== Saída (pontos: 100 = 1,00 no preço do ouro) ==="
 input int    InpSLPts      = %(SL)d;   // Stop loss (pontos)
 input int    InpTP1Pts     = %(TP1)d;   // Primeiro alvo: ao atingir, stop vai para a entrada
 input int    InpTrailPts   = %(TR)d;   // Depois do 1º alvo: stop móvel a X pontos (0 = sai no alvo)
+input int    InpProtegerPts= %(BE)d;   // Proteger: ao ganhar X pontos, stop vai para a entrada (0 = desligado)
 input int    InpMaxBars    = 192;    // Máximo de velas M15 aberta (fecha no preço)
 input int    InpCustoPts   = 40;     // Custo estimado por operação (spread+derrapagem)
 %(INPUTS)s
@@ -118,17 +119,20 @@ void Txt(const string id,datetime t,double price,string label,color c,int size=8
 //--- trajeto da operacao: linha pontilhada da entrada ate a saida + pontos nas duas pontas
 void TradePath(const string id,datetime t1,double p1,datetime t2,double p2,color c)
 {
+   string tip="Entrada "+DoubleToString(p1,_Digits)+" | Saida "+DoubleToString(p2,_Digits);
    string n=g_prefix+id+"_LN"; ObjectDelete(0,n);
    if(ObjectCreate(0,n,OBJ_TREND,0,t1,p1,t2,p2))
    {  ObjectSetInteger(0,n,OBJPROP_COLOR,c); ObjectSetInteger(0,n,OBJPROP_STYLE,STYLE_DOT); ObjectSetInteger(0,n,OBJPROP_WIDTH,1);
       ObjectSetInteger(0,n,OBJPROP_RAY_RIGHT,false); ObjectSetInteger(0,n,OBJPROP_RAY_LEFT,false);
-      ObjectSetInteger(0,n,OBJPROP_HIDDEN,true); ObjectSetInteger(0,n,OBJPROP_SELECTABLE,false); ObjectSetInteger(0,n,OBJPROP_BACK,true); }
+      ObjectSetInteger(0,n,OBJPROP_HIDDEN,true); ObjectSetInteger(0,n,OBJPROP_SELECTABLE,false); ObjectSetInteger(0,n,OBJPROP_BACK,true);
+      ObjectSetString(0,n,OBJPROP_TOOLTIP,tip); }
    for(int k=0;k<2;k++)
    {  string m=g_prefix+id+(k==0?"_IN":"_OUT"); ObjectDelete(0,m);
       if(!ObjectCreate(0,m,OBJ_ARROW,0,(k==0?t1:t2),(k==0?p1:p2))) continue;
       ObjectSetInteger(0,m,OBJPROP_ARROWCODE,159); ObjectSetInteger(0,m,OBJPROP_COLOR,(k==0?clrSilver:c));
       ObjectSetInteger(0,m,OBJPROP_WIDTH,1); ObjectSetInteger(0,m,OBJPROP_ANCHOR,ANCHOR_CENTER);
-      ObjectSetInteger(0,m,OBJPROP_HIDDEN,true); ObjectSetInteger(0,m,OBJPROP_SELECTABLE,false); }
+      ObjectSetInteger(0,m,OBJPROP_HIDDEN,true); ObjectSetInteger(0,m,OBJPROP_SELECTABLE,false);
+      ObjectSetString(0,m,OBJPROP_TOOLTIP,tip); }
 }
 void Lvl(const string id,datetime a,datetime b,double price,color c,ENUM_LINE_STYLE st)
 {
@@ -230,6 +234,7 @@ void Simulate(const int total,const datetime &time[],const double &open[],const 
          if(d==1 ? low[j]<=sl : high[j]>=sl){ res=d*(sl-en); closed=true; break; }
          if(!hit && (d==1 ? high[j]>=tp1 : low[j]<=tp1)){ if(InpTrailPts==0){ res=d*(tp1-en); closed=true; break; } hit=true; if((en-sl)*d>0) sl=en; }
          best = d==1 ? MathMax(best,high[j]) : MathMin(best,low[j]);
+         if(InpProtegerPts>0 && d*(best-en)>=InpProtegerPts*_Point && (en-sl)*d>0) sl=en;   // protege na entrada
          if(hit){ double ns=best-d*InpTrailPts*_Point; if((ns-sl)*d>0) sl=ns; }
          if(j-e+1>=InpMaxBars){ res=d*(close[j]-en); closed=true; break; }
       }
@@ -243,6 +248,7 @@ void Simulate(const int total,const datetime &time[],const double &open[],const 
             double y = d==1 ? low[i]-_Point*350 : high[i]+_Point*350;
             Txt("R_"+id,time[i],y,(r>0?"+":"")+IntegerToString(r)+" pts",(r>0?clrLimeGreen:(r<0?clrRed:clrSilver)));
             TradePath("R_"+id,time[e],en,time[j],en+d*res,(r>0?clrLimeGreen:clrRed));
+            ObjectSetString(0,g_prefix+"R_"+id,OBJPROP_TOOLTIP,(d==1?"COMPRA ":"VENDA ")+DoubleToString(en,_Digits)+" -> "+DoubleToString(en+d*res,_Digits)+" | maximo a favor "+IntegerToString((int)MathRound(d*(best-en)/_Point))+" pts");
          }
          for(int k=i+1;k<=j && k<total;k++){ BBuy[k]=EMPTY_VALUE; BSell[k]=EMPTY_VALUE; }   // sinais durante a operacao: sem seta
          i=j+1;
@@ -308,7 +314,7 @@ int OnCalculate(const int total,const int prev,const datetime &time[],const doub
 }
 '''
 
-S1 = dict(PANEL="NG1 ROMPIMENTO 3TF", TITLE="NEXUS GOLD 1 - ROMPIMENTO 3TF (Bollinger M15+M30+H1, a favor do H4)   |",
+S1 = dict(BE=0, PANEL="NG1 ROMPIMENTO 3TF", TITLE="NEXUS GOLD 1 - ROMPIMENTO 3TF (Bollinger M15+M30+H1, a favor do H4)   |",
   DESC="Rompimento nas bandas M15/M30/H1 a favor do H1 e do H4. SL 1100, alvo 1 1600, móvel 1100",
   SHORT="Nexus Gold 1 Rompimento 3TF", PFX="NG1", SL=1100, TP1=1600, TR=1100,
   INPUTS='''input group "=== Sinal ==="
@@ -333,7 +339,7 @@ int Signal(const int i,const datetime &time[],const double &open[],const double 
    return 0;
 }''')
 
-S2 = dict(PANEL="NG2 CORREÇÃO", TITLE="NEXUS GOLD 2 - CORRECAO NA BANDA (M15 a favor de H4 e H1)              |",
+S2 = dict(BE=2200, PANEL="NG2 CORREÇÃO", TITLE="NEXUS GOLD 2 - CORRECAO NA BANDA (M15 a favor de H4 e H1)              |",
   DESC="Correção na banda M15 (toque até 20%) a favor de H4 e H1 com candle forte. SL 1100, alvo 1 3000, móvel 1500",
   SHORT="Nexus Gold 2 Correcao", PFX="NG2", SL=1100, TP1=3000, TR=1500,
   INPUTS='''input group "=== Sinal ==="
@@ -356,7 +362,7 @@ int Signal(const int i,const datetime &time[],const double &open[],const double 
    return 0;
 }''')
 
-S3 = dict(PANEL="NG3 MOMENTUM", TITLE="NEXUS GOLD 3 - MOMENTUM LONDRES -> NOVA YORK                         |",
+S3 = dict(BE=0, PANEL="NG3 MOMENTUM", TITLE="NEXUS GOLD 3 - MOMENTUM LONDRES -> NOVA YORK                         |",
   DESC="De 08:45 a 16:45 UTC segue o movimento desde a abertura de Londres, com candle forte e H4. SL 1500, alvo 1 2200, móvel 1100",
   SHORT="Nexus Gold 3 Momentum Londres-NY", PFX="NG3", SL=1500, TP1=2200, TR=1100,
   INPUTS='''input group "=== Sinal ==="
@@ -393,7 +399,7 @@ int Signal(const int i,const datetime &time[],const double &open[],const double 
 }''')
 
 
-S4 = dict(PANEL="NG4 BUSCA H1", TITLE="NEXUS GOLD 4 - BUSCA H1 (M15+M30 na banda, H1 ainda nao, a favor do H4)   |",
+S4 = dict(BE=0, PANEL="NG4 BUSCA H1", TITLE="NEXUS GOLD 4 - BUSCA H1 (M15+M30 na banda, H1 ainda nao, a favor do H4)   |",
   DESC="M15 e M30 tocam a banda, H1 ainda longe (>=1100 pts), H4 a favor: entra buscando a banda do H1. SL 1300",
   SHORT="Nexus Gold 4 Busca H1", PFX="NG4", SL=1300, TP1=1100, TR=0, ALVOTXT='"banda H1"',
   INPUTS='''input group "=== Sinal ==="
@@ -418,7 +424,7 @@ int Signal(const int i,const datetime &time[],const double &open[],const double 
    return 0;
 }''')
 
-S5 = dict(PANEL="NG5 BOS", TITLE="NEXUS GOLD 5 - BOS ESTRUTURA (quebra a favor da estrutura, swing 10)      |",
+S5 = dict(BE=0, PANEL="NG5 BOS", TITLE="NEXUS GOLD 5 - BOS ESTRUTURA (quebra a favor da estrutura, swing 10)      |",
   DESC="Quebra de estrutura (BOS) a favor da tendência de topos/fundos, volatilidade alta e RSI. SL 1500, alvo 1 6000, móvel 1500",
   SHORT="Nexus Gold 5 BOS Estrutura", PFX="NG5", SL=1500, TP1=6000, TR=1500,
   INPUTS='''input group "=== Sinal ==="

@@ -51,3 +51,6 @@ O gerador `gerar.py` passou a aceitar alvo por sinal e "móvel 0 = sai no alvo";
 Painel no estilo do NQ HULL21 (canto superior esquerdo, fundo escuro): Tendência (H4 EMA50×200: ALTA/BAIXA/LATERAL <0,2%), Sinal (direção + hora), Entrada, Stop, Alvo, Agora (pts flutuantes), Pontos (total), PF / acerto, Candle fecha (contagem regressiva, atualiza a cada segundo).
 Setas pequenas (largura 1, verde/vermelha), resultado "+X pts"/"-X pts" em cada seta, "aberto" na operação em curso, linhas COMPRA/VENDA, SL com pontos e ALVO com pontos.
 Arquivos em UTF-8 com BOM (acentos corretos no MetaEditor). `v1.00/` e `novos_v1.00/` mantidos sem alteração.
+
+## v1.10 — opção Proteger (stop na entrada ao ganhar X pts) e tooltip com entrada/saída
+Backtest be.py (2020–26): NG2 proteger 2200 → +1444 (vs +1458 sem), 34% acerto, 7/7 anos — padrão do NG2 = 2200. NG1: proteger não melhora (padrão 0).
