@@ -39,3 +39,10 @@ Treino 2020–22, validação 2023, teste intocado 2024–26.
 - Rompimento 3TF + H4 passa no protocolo rígido: PF 1,23 (20–22) / 1,28 (2023) / 1,29 (24–26). É o mais robusto.
 - Momentum Londres (H4+corpo) tem validação 2023 fraca (PF 1,03): menos confiável que o 3TF.
 - Os filtros do Trio foram escolhidos olhando 2024–26, então os números de "teste" do Trio são otimistas.
+
+## Novos indicadores (pasta `novos_v1.00/`) — 01/12/2026, não compilados
+| Indicador | Regra | Saída | Backtest (0,01 lote) |
+|---|---|---|---|
+| 4 Busca H1 (método do usuário) | M15+M30 tocam a banda, H1 ainda não e está a ≥1100 pts, H4 a favor | SL 1300, alvo = banda do H1 no sinal, sem móvel | ~7 op/mês, PF 1,07 (20–22) / 1,15 (2023) / 1,23 (24–26), ~+9 USD/mês |
+| 5 BOS Estrutura | fecha acima do último topo confirmado (swing 10) com topos e fundos subindo; ATR acima da mediana; RSI > 50 (espelho p/ venda) | SL 1500, alvo1 6000 → móvel 1500 | ~6,7 op/mês; 2020–23 +1001, intocado 2024–26 +548 |
+O gerador `gerar.py` passou a aceitar alvo por sinal e "móvel 0 = sai no alvo"; os arquivos aprovados em `v1.00/` não foram alterados.

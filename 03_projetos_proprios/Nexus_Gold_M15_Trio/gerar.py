@@ -31,7 +31,7 @@ COMMON_HEAD = r'''//+-----------------------------------------------------------
 input group "=== Saída (pontos: 100 = 1,00 no preço do ouro) ==="
 input int    InpSLPts      = %(SL)d;   // Stop loss (pontos)
 input int    InpTP1Pts     = %(TP1)d;   // Primeiro alvo: ao atingir, stop vai para a entrada
-input int    InpTrailPts   = %(TR)d;   // Depois do 1º alvo: stop móvel a X pontos do topo/fundo
+input int    InpTrailPts   = %(TR)d;   // Depois do 1º alvo: stop móvel a X pontos (0 = sai no alvo)
 input int    InpMaxBars    = 192;    // Máximo de velas M15 aberta (fecha no preço)
 input int    InpCustoPts   = 40;     // Custo estimado por operação (spread+derrapagem)
 %(INPUTS)s
@@ -48,6 +48,7 @@ input bool   InpAlert      = false;  // Janela de alerta
 input bool   InpPush       = false;  // Notificação no celular (MT5 mobile)
 
 double BUp[],BMid[],BLo[],BBuy[],BSell[];
+double g_tgt[];   // alvo em preco definido pelo sinal (0 = usar InpTP1Pts)
 int hBB15,hBB30,hBB60,hE50,hE200;
 string g_prefix; datetime g_lastBar=0, g_lastAlert=0;
 int g_green=0,g_red=0,g_neutral=0,g_open=0; double g_net=0;
@@ -55,7 +56,7 @@ int g_green=0,g_red=0,g_neutral=0,g_open=0; double g_net=0;
 int OnInit()
 {
    if(_Period!=PERIOD_M15){ Alert("%(SHORT)s: use no gráfico M15 (testado só em M15)."); return INIT_PARAMETERS_INCORRECT; }
-   if(InpSLPts<=0 || InpTP1Pts<=0 || InpTrailPts<=0 || InpMaxBars<1) return INIT_PARAMETERS_INCORRECT;
+   if(InpSLPts<=0 || InpTP1Pts<=0 || InpTrailPts<0 || InpMaxBars<1) return INIT_PARAMETERS_INCORRECT;
    SetIndexBuffer(0,BUp); SetIndexBuffer(1,BMid); SetIndexBuffer(2,BLo); SetIndexBuffer(3,BBuy); SetIndexBuffer(4,BSell);
    for(int p=0;p<5;p++) PlotIndexSetDouble(p,PLOT_EMPTY_VALUE,EMPTY_VALUE);
    PlotIndexSetInteger(3,PLOT_ARROW,233); PlotIndexSetInteger(4,PLOT_ARROW,234);
@@ -142,11 +143,13 @@ void Simulate(const int total,const datetime &time[],const double &open[],const 
       int d=(BBuy[i]!=EMPTY_VALUE)?1:((BSell[i]!=EMPTY_VALUE)?-1:0);
       if(d==0){ i++; continue; }
       int e=i+1; double en=open[e], sl=en-d*InpSLPts*_Point, tp1=en+d*InpTP1Pts*_Point, best=en;
+      if(i<ArraySize(g_tgt) && g_tgt[i]>0) tp1=g_tgt[i];
+      if((tp1-en)*d<=0){ i++; continue; }
       bool hit=false, closed=false; double res=0; int j=e;
       for(; j<total-1; j++)
       {
          if(d==1 ? low[j]<=sl : high[j]>=sl){ res=d*(sl-en); closed=true; break; }
-         if(!hit && (d==1 ? high[j]>=tp1 : low[j]<=tp1)){ hit=true; if((en-sl)*d>0) sl=en; }
+         if(!hit && (d==1 ? high[j]>=tp1 : low[j]<=tp1)){ if(InpTrailPts==0){ res=d*(tp1-en); closed=true; break; } hit=true; if((en-sl)*d>0) sl=en; }
          best = d==1 ? MathMax(best,high[j]) : MathMin(best,low[j]);
          if(hit){ double ns=best-d*InpTrailPts*_Point; if((ns-sl)*d>0) sl=ns; }
          if(j-e+1>=InpMaxBars){ res=d*(close[j]-en); closed=true; break; }
@@ -193,8 +196,10 @@ int OnCalculate(const int total,const int prev,const datetime &time[],const doub
       ArrayInitialize(BBuy,EMPTY_VALUE); ArrayInitialize(BSell,EMPTY_VALUE);
       ArrayInitialize(BUp,EMPTY_VALUE); ArrayInitialize(BMid,EMPTY_VALUE); ArrayInitialize(BLo,EMPTY_VALUE);
    }
+   if(ArraySize(g_tgt)<total){ int old=ArraySize(g_tgt); ArrayResize(g_tgt,total); for(int q=old;q<total;q++) g_tgt[q]=0; }
    for(int i=start;i<total;i++)
    {
+      g_tgt[i]=0;
       BBuy[i]=EMPTY_VALUE; BSell[i]=EMPTY_VALUE;
       double u,m,l;
       if(InpShowBands && BandsAt(hBB15,PERIOD_M15,time[i]+PeriodSeconds(),u,m,l) && i<total-1){ BUp[i]=u; BMid[i]=m; BLo[i]=l; }
@@ -222,7 +227,7 @@ int OnCalculate(const int total,const int prev,const datetime &time[],const doub
       int net=(int)MathRound(g_net);
       HUD("TOTAL",78,"TOTAL: "+(net>=0?"+":"")+IntegerToString(net)+" pts",(net>=0?clrLimeGreen:clrTomato),10);
       HUD("OPS",100,"Fechadas: "+IntegerToString(g_green+g_red+g_neutral)+" | Aberta: "+IntegerToString(g_open),clrSilver,8);
-      HUD("NOTE",118,"Simulado | SL "+IntegerToString(InpSLPts)+" | Alvo1 "+IntegerToString(InpTP1Pts)+" | Móvel "+IntegerToString(InpTrailPts),clrSilver,7);
+      HUD("NOTE",118,"Simulado | SL "+IntegerToString(InpSLPts)+" | Alvo "+(%(ALVOTXT)s)+" | Móvel "+(InpTrailPts>0?IntegerToString(InpTrailPts):"não"),clrSilver,7);
    }
    ChartRedraw(0);
    return total;
@@ -313,9 +318,78 @@ int Signal(const int i,const datetime &time[],const double &open[],const double 
    return 0;
 }''')
 
+
+S4 = dict(TITLE="NEXUS GOLD 4 - BUSCA H1 (M15+M30 na banda, H1 ainda nao, a favor do H4)   |",
+  DESC="M15 e M30 tocam a banda, H1 ainda longe (>=1100 pts), H4 a favor: entra buscando a banda do H1. SL 1300",
+  SHORT="Nexus Gold 4 Busca H1", PFX="NG4", SL=1300, TP1=1100, TR=0, ALVOTXT='"banda H1"',
+  INPUTS='''input group "=== Sinal ==="
+input int    InpDistMinPts = 1100;   // Distância mínima até a banda do H1 (pontos) - testado 1100
+input bool   InpFiltroH4   = true;   // Só a favor da tendência H4 (EMA50 x EMA200) - testado''',
+  SIGNAL=r'''
+//--- SELL: vela M15 fechada toca a banda INFERIOR do M15 e do M30, mas ainda NAO tocou a do H1,
+//--- que esta a >= InpDistMinPts; H4 em baixa. Alvo = banda inferior do H1 no sinal. BUY = espelho.
+int Signal(const int i,const datetime &time[],const double &open[],const double &high[],const double &low[],const double &close[])
+{
+   datetime at=time[i]+PeriodSeconds();
+   double u15,m15,l15,u30,m30,l30,u60,m60,l60;
+   if(!BandsAt(hBB15,PERIOD_M15,at,u15,m15,l15)) return 0;
+   if(!BandsAt(hBB30,PERIOD_M30,at,u30,m30,l30)) return 0;
+   if(!BandsAt(hBB60,PERIOD_H1 ,at,u60,m60,l60)) return 0;
+   bool sell = low[i]<=l15 && low[i]<=l30 && low[i]>l60;
+   bool buy  = high[i]>=u15 && high[i]>=u30 && high[i]<u60;
+   if(buy==sell) return 0;
+   int tr=TrendH4(at); double dmin=InpDistMinPts*_Point;
+   if(sell && close[i]-l60>=dmin && (!InpFiltroH4 || tr==-1)){ g_tgt[i]=l60; return -1; }
+   if(buy  && u60-close[i]>=dmin && (!InpFiltroH4 || tr==1)) { g_tgt[i]=u60; return 1; }
+   return 0;
+}''')
+
+S5 = dict(TITLE="NEXUS GOLD 5 - BOS ESTRUTURA (quebra a favor da estrutura, swing 10)      |",
+  DESC="Quebra de estrutura (BOS) a favor da tendência de topos/fundos, volatilidade alta e RSI. SL 1500, alvo 1 6000, móvel 1500",
+  SHORT="Nexus Gold 5 BOS Estrutura", PFX="NG5", SL=1500, TP1=6000, TR=1500,
+  INPUTS='''input group "=== Sinal ==="
+input int    InpSwing      = 10;     // Velas de cada lado para confirmar topo/fundo - testado 10
+input bool   InpFiltroVol  = true;   // Só com volatilidade (ATR) acima da mediana - testado
+input bool   InpFiltroRSI  = true;   // RSI(14) acima de 50 para BUY / abaixo para SELL - testado''',
+  SIGNAL=r'''
+bool IsPivotHigh(const double &high[],int j,int k,int total){ if(j-k<0||j+k>=total) return false; for(int q=j-k;q<=j+k;q++) if(high[q]>high[j]) return false; return true; }
+bool IsPivotLow (const double &low[], int j,int k,int total){ if(j-k<0||j+k>=total) return false; for(int q=j-k;q<=j+k;q++) if(low[q]<low[j])  return false; return true; }
+double RSIat(const double &close[],int i){ double up=0,dn=0; if(i<200) return 50;
+   for(int q=i-199;q<=i;q++){ double ch=close[q]-close[q-1]; double u=ch>0?ch:0, d=ch<0?-ch:0; up+=(u-up)/14.0; dn+=(d-dn)/14.0; }
+   return dn<=0?100:100-100/(1+up/dn); }
+double ATRat(const double &high[],const double &low[],const double &close[],int i){ double a=0; for(int q=i-13;q<=i;q++) a+=MathMax(high[q]-low[q],MathMax(MathAbs(high[q]-close[q-1]),MathAbs(low[q]-close[q-1]))); return a/14.0; }
+//--- BOS: fecha acima do ultimo topo confirmado com topos e fundos subindo (estrutura de alta) -> BUY.
+//--- Topo/fundo so conta InpSwing velas depois de formado (sem olhar o futuro). SELL = espelho.
+int Signal(const int i,const datetime &time[],const double &open[],const double &high[],const double &low[],const double &close[])
+{
+   int k=InpSwing, total=ArraySize(close); if(i<300) return 0;
+   double LH=0,PH=0,LL=0,PL=0; int nh=0,nl=0;
+   for(int j=i-k;j>=MathMax(k,i-600) && (nh<2||nl<2);j--)
+   {
+      if(nh<2 && IsPivotHigh(high,j,k,i+1)){ if(nh==0) LH=high[j]; else PH=high[j]; nh++; }
+      if(nl<2 && IsPivotLow(low,j,k,i+1))  { if(nl==0) LL=low[j];  else PL=low[j];  nl++; }
+   }
+   if(nh<2||nl<2) return 0;
+   bool upS=(LL>PL && LH>PH), dnS=(LL<PL && LH<PH);
+   int d=0;
+   if(close[i]>LH && close[i-1]<=LH && upS) d=1;
+   if(close[i]<LL && close[i-1]>=LL && dnS) d=-1;
+   if(d==0) return 0;
+   if(InpFiltroRSI){ double r=RSIat(close,i); if(d==1 && r<=50) return 0; if(d==-1 && r>=50) return 0; }
+   if(InpFiltroVol)
+   {  double now=ATRat(high,low,close,i), arr[]; int m=0, lb=MathMin(2000,i-20); ArrayResize(arr,lb);
+      for(int q=0;q<lb;q+=1) arr[m++]=ATRat(high,low,close,i-q); ArraySort(arr);
+      if(now<=arr[m/2]) return 0; }
+   return d;
+}''')
+
 import os
-for f,s in (('Nexus_Gold_1_Rompimento_3TF.mq5',S1),('Nexus_Gold_2_Correcao_Banda.mq5',S2),('Nexus_Gold_3_Momentum_Londres_NY.mq5',S3)):
+import sys
+OUT='v1.00' if len(sys.argv)<2 else sys.argv[1]
+JOB=[('Nexus_Gold_1_Rompimento_3TF.mq5',S1),('Nexus_Gold_2_Correcao_Banda.mq5',S2),('Nexus_Gold_3_Momentum_Londres_NY.mq5',S3)] if OUT=='v1.00' else [('Nexus_Gold_4_Busca_H1.mq5',S4),('Nexus_Gold_5_BOS_Estrutura.mq5',S5)]
+os.makedirs(OUT,exist_ok=True)
+for f,s in JOB:
     head=COMMON_HEAD%s
-    tail=COMMON_TAIL.replace('%(SHORT)s',s['SHORT']).replace('%%','%')
-    open(os.path.join('v1.00',f),'w',encoding='utf-8').write(head+s['SIGNAL']+'\n'+tail)
+    tail=COMMON_TAIL.replace('%(SHORT)s',s['SHORT']).replace('%(ALVOTXT)s',s.get('ALVOTXT','IntegerToString(InpTP1Pts)')).replace('%%','%')
+    open(os.path.join(OUT,f),'w',encoding='utf-8').write(head+s['SIGNAL']+'\n'+tail)
     print('ok',f)
