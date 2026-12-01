@@ -68,9 +68,9 @@ input EMode   InpMode       = MODE_ROMPIMENTO; // Estratégia dos sinais
 input double  InpNearPct    = 10.0;   // Distância máxima da banda para contar como toque (% da largura)
 input double  InpTrendPB    = 0.50;   // %B de tendência (só no modo Pullback)
 input group "=== Operação simulada (SL / TP) ==="
-input bool    InpFixedPts   = true;   // SL/TP fixos em pontos (testado: SL 1100 / TP 2200)
+input bool    InpFixedPts   = true;   // SL/TP fixos em pontos (testado: SL 1100 / TP 3300)
 input int     InpSLPts      = 1100;   // SL em pontos (1100 = 11,00 no preço do ouro)
-input int     InpTPPts      = 2200;   // TP em pontos (2200 = 22,00)
+input int     InpTPPts      = 3300;   // TP em pontos (3300 = 33,00)
 input double  InpSLBufferATR = 0.30;  // Folga do SL além da máxima/mínima da vela do sinal (x ATR)
 input double  InpTP1R       = 1.00;   // TP1 (múltiplo do risco R)
 input double  InpTP2R       = 1.50;   // TP2 (múltiplo do risco R)

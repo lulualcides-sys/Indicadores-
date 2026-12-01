@@ -17,3 +17,8 @@ Status: **não compilado nem testado no MetaEditor/MT5** (o ambiente não tem MT
 - Backtest Python, XAUUSD 02/01/2020–11/11/2026 (M1→M15), custo 0,40/op, lote 0,01: **2743 op, 40% GREEN, +1741 USD, PF 1,10, pior queda 359 USD**. Treino 2020–23 +575; teste fora da amostra 2024–26 +1166. Anos negativos: 2021 (-44), 2022 (-37). Com custo 0,80: +644, PF 1,04.
 - Margem pequena: spread maior ou execução pior zera o lucro. Pior queda (359 USD) > conta de 139 USD com lote 0,01.
 - O modo "Toque 3TF" (contra a banda) perdeu em todos os anos (-4005 USD).
+
+## rev6 — pesquisa de estratégias M15 (2020–2026)
+- Testadas 13 estratégias clássicas × 9 combinações SL/TP (lab.py): rompimento da faixa asiática, pullback EMA20+tendência H1, squeeze de Bollinger, RSI2, Donchian20. **Nenhuma positiva no treino 2020–23.**
+- Rompimento 3TF é positivo em todos os SL/TP vizinhos (rob.py): SL 800–2000, TP 1600–4000 → +739 a +2477 USD.
+- Padrão alterado para **SL 1100 / TP 3300**: 2401 op, 36% GREEN, +2477 USD, PF 1,15, pior queda 376 USD, **7/7 anos positivos** (2021 +57, 2022 +96 são marginais). Escolher o melhor vizinho tem viés de seleção: espere menos ao vivo.
