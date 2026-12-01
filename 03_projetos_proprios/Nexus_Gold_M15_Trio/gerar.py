@@ -73,6 +73,7 @@ int OnInit()
    hE200=iMA(_Symbol,PERIOD_H4,200,0,MODE_EMA,PRICE_CLOSE);
    if(hBB15==INVALID_HANDLE||hBB30==INVALID_HANDLE||hBB60==INVALID_HANDLE||hE50==INVALID_HANDLE||hE200==INVALID_HANDLE) return INIT_FAILED;
    g_prefix="%(PFX)s_"+IntegerToString((long)ChartID())+"_";
+   g_lastBar=0; g_lastAlert=0; g_lastDir=0; g_lastSigT=0; g_dir=0;   // ao mudar configuracao: recalcula e redesenha tudo
    EventSetTimer(1);
    IndicatorSetString(INDICATOR_SHORTNAME,"%(SHORT)s");
    return INIT_SUCCEEDED;
@@ -307,6 +308,7 @@ int OnCalculate(const int total,const int prev,const datetime &time[],const doub
          if(InpPush)  SendNotification(msg);
       }
    }
+   if(prev==0) g_lastBar=0;                          // recarga do historico: redesenha operacoes antigas
    if(time[total-1]!=g_lastBar){ g_lastBar=time[total-1]; Simulate(total,time,open,high,low,close); }
    if(InpPanel) DrawPanel();
    ChartRedraw(0);
