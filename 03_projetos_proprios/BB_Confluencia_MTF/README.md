@@ -22,3 +22,7 @@ Status: **não compilado nem testado no MetaEditor/MT5** (o ambiente não tem MT
 - Testadas 13 estratégias clássicas × 9 combinações SL/TP (lab.py): rompimento da faixa asiática, pullback EMA20+tendência H1, squeeze de Bollinger, RSI2, Donchian20. **Nenhuma positiva no treino 2020–23.**
 - Rompimento 3TF é positivo em todos os SL/TP vizinhos (rob.py): SL 800–2000, TP 1600–4000 → +739 a +2477 USD.
 - Padrão alterado para **SL 1100 / TP 3300**: 2401 op, 36% GREEN, +2477 USD, PF 1,15, pior queda 376 USD, **7/7 anos positivos** (2021 +57, 2022 +96 são marginais). Escolher o melhor vizinho tem viés de seleção: espere menos ao vivo.
+
+## rev7 — S/R, LTA/LTB, Fibonacci, pivôs e stop móvel
+- lab2.py: 28 estratégias (máx/mín do dia anterior, pivôs S1/R1, rompimento de swing, LTA/LTB toque e rompimento, Fibo 50–61,8%) × 12 saídas (incl. stop móvel) = 336 combinações. **Nenhuma positiva no treino e no teste ao mesmo tempo.**
+- Stop móvel no Rompimento 3TF (trail3.py): fixo 1100/3300 continua com maior lucro (+2477). "Ganhou 1500 → stop 1100 do topo, sem TP": +1836, queda 299, 7/7 anos. Disponível no indicador (InpTrail, desligado por padrão).

@@ -1,0 +1,8 @@
+fixo SL1100 TP3300                           2401 op 36% total +2477 PF 1.15 queda 376 anos+ 7/7 [440, 57, 96, 206, 243, 993, 441]
+BE: ganhou 1100 -> stop na entrada, TP3300   2827 op 49% total +1369 PF 1.09 queda 341 anos+ 6/7 [156, -12, 69, 107, 383, 588, 79]
+ganhou 1100 -> stop 800 do topo, TP3300      3070 op 52% total +847 PF 1.05 queda 341 anos+ 6/7 [116, -119, 34, 77, 153, 376, 210]
+ganhou 1500 -> stop 1100 do topo, sem TP     2613 op 46% total +1836 PF 1.12 queda 299 anos+ 7/7 [265, 75, 70, 67, 359, 384, 617]
+ganhou 2200 -> stop 1100 do topo, sem TP     2441 op 40% total +2103 PF 1.13 queda 313 anos+ 7/7 [371, 112, 17, 147, 283, 667, 506]
+ganhou 1100 -> stop 1100 do topo, sem TP     2752 op 49% total +1367 PF 1.09 queda 321 anos+ 7/7 [115, 11, 45, 57, 384, 408, 347]
+
+[exited with code 0]

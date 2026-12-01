@@ -71,6 +71,10 @@ input group "=== Operação simulada (SL / TP) ==="
 input bool    InpFixedPts   = true;   // SL/TP fixos em pontos (testado: SL 1100 / TP 3300)
 input int     InpSLPts      = 1100;   // SL em pontos (1100 = 11,00 no preço do ouro)
 input int     InpTPPts      = 3300;   // TP em pontos (3300 = 33,00)
+input bool    InpTrail      = false;  // Stop móvel (trailing)
+input int     InpTrailStart = 1500;   // Stop móvel: começa após ganhar X pontos
+input int     InpTrailDist  = 1100;   // Stop móvel: distância do topo/fundo (pontos)
+input bool    InpTrailNoTP  = true;   // Stop móvel: remover o TP (deixar correr)
 input double  InpSLBufferATR = 0.30;  // Folga do SL além da máxima/mínima da vela do sinal (x ATR)
 input double  InpTP1R       = 1.00;   // TP1 (múltiplo do risco R)
 input double  InpTP2R       = 1.50;   // TP2 (múltiplo do risco R)
@@ -179,6 +183,8 @@ void Simulate(const int total,const datetime &time[],const double &open[],const 
       if(R<=_Point || (dir==1 && sl>=entry) || (dir==-1 && sl<=entry)){ i++; continue; }
       double tp[3]; tp[0]=entry+dir*InpTP1R*R; tp[1]=entry+dir*InpTP2R*R; tp[2]=entry+dir*InpTP3R*R;
       if(InpFixedPts){ tp[0]=tp[1]=tp[2]=entry+dir*InpTPPts*_Point; }
+      if(InpTrail && InpTrailNoTP){ tp[0]=tp[1]=tp[2]=entry+dir*1e6*_Point; }
+      double best=entry;
       bool done[3]={false,false,false}; double pts=0; int left=3; int j=e; bool closed=false;
       for(; j<total-1; j++)              // somente velas fechadas
       {
@@ -187,6 +193,9 @@ void Simulate(const int total,const datetime &time[],const double &open[],const 
          for(int k=0;k<3;k++) if(!done[k] && (dir==1 ? high[j]>=tp[k] : low[j]<=tp[k]))
          { done[k]=true; left--; pts += (dir*(tp[k]-entry))/_Point/3.0; }
          if(left==0){ closed=true; break; }
+         best = dir==1 ? MathMax(best,high[j]) : MathMin(best,low[j]);
+         if(InpTrail && dir*(best-entry)>=InpTrailStart*_Point)
+         {  double ns=best-dir*InpTrailDist*_Point; if((ns-sl)*dir>0) sl=ns; }
          if(j-e+1>=InpMaxHoldBars){ pts += left*(dir*(close[j]-entry))/_Point/3.0; left=0; closed=true; break; }
       }
       string id=IntegerToString((long)time[i]);
