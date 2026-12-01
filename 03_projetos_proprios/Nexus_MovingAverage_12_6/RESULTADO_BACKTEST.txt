@@ -1,0 +1,33 @@
+== ORIGINAL e filtros de entrada (saida: cruzamento contrario)
+  ORIGINAL (cruza e sai no cruzamento)                 op/mes 156.6 acerto  24% media/op $-0.21 | PF 20-22 0.72 2023 0.73 24-26 1.04 | total $ -2699
+  + tendencia H4                                       op/mes   4.1 acerto  53% media/op $+7.06 | PF 20-22 1.04 2023 1.07 24-26 1.45 | total $ +2421
+  + H1 do lado da media                                op/mes  22.2 acerto  33% media/op $+1.61 | PF 20-22 1.12 2023 0.92 24-26 1.29 | total $ +2968
+  + ADX>25                                             op/mes  58.3 acerto  26% media/op $-0.60 | PF 20-22 0.72 2023 0.83 24-26 0.92 | total $ -2880
+  + H4 + ADX>25                                        op/mes   3.9 acerto  52% media/op $+4.53 | PF 20-22 0.94 2023 0.91 24-26 1.39 | total $ +1456
+  + candle forte (corpo>0.5)                           op/mes 103.7 acerto  28% media/op $-0.21 | PF 20-22 0.78 2023 0.82 24-26 1.02 | total $ -1767
+  + H4 + candle forte                                  op/mes   4.1 acerto  54% media/op $+7.26 | PF 20-22 1.04 2023 0.98 24-26 1.56 | total $ +2452
+  + sessao 07-17 UTC                                   op/mes  72.5 acerto  23% media/op $-0.09 | PF 20-22 0.84 2023 0.82 24-26 1.06 | total $  -532
+== saida melhor (com H4 + candle forte)
+  H4+forte, SL 1100 TP1 2200 movel 0                   op/mes  32.5 acerto  35% media/op $+0.21 | PF 20-22 0.91 2023 0.99 24-26 1.08 | total $  +577
+  H4+forte, SL 1100 TP1 1600 movel 1100                op/mes  34.6 acerto  42% media/op $+0.70 | PF 20-22 0.95 2023 1.08 24-26 1.18 | total $ +2021
+  H4+forte, SL 1500 TP1 2200 movel 1100                op/mes  25.9 acerto  42% media/op $+0.91 | PF 20-22 0.92 2023 1.04 24-26 1.17 | total $ +1959
+  H4+forte, SL 1500 TP1 3300 movel 1500                op/mes  20.7 acerto  34% media/op $+1.49 | PF 20-22 0.95 2023 0.94 24-26 1.23 | total $ +2566
+  H4+forte, SL 800 TP1 1600 movel 800                  op/mes  42.3 acerto  35% media/op $+0.51 | PF 20-22 1.01 2023 1.07 24-26 1.13 | total $ +1792
+  H4+forte, sai no cruzamento OU SL 1500               op/mes   9.9 acerto  25% media/op $+3.28 | PF 20-22 1.01 2023 1.09 24-26 1.47 | total $ +2683
+  H4+forte, sai no cruzamento so apos 4 velas          op/mes   4.1 acerto  54% media/op $+7.26 | PF 20-22 1.04 2023 0.98 24-26 1.56 | total $ +2452
+== entrada filtrada, saida no cruzamento NORMAL
+  H4 | sai no cruzamento                               op/mes 143.0 acerto  25% media/op $-0.25 | PF 20-22 0.68 2023 0.73 24-26 1.03 | total $ -2956
+  H4 | sai no cruzamento apos 4 velas                  op/mes  94.5 acerto  36% media/op $-0.22 | PF 20-22 0.75 2023 0.86 24-26 1.03 | total $ -1729
+  H4 | cruzamento apos 4 velas + SL 1500               op/mes  99.5 acerto  35% media/op $-0.14 | PF 20-22 0.76 2023 0.88 24-26 1.06 | total $ -1127
+  H1 lado | sai no cruzamento                          op/mes 131.2 acerto  23% media/op $-0.14 | PF 20-22 0.72 2023 0.72 24-26 1.09 | total $ -1487
+  H1 lado | sai no cruzamento apos 4 velas             op/mes  86.8 acerto  35% media/op $+0.00 | PF 20-22 0.84 2023 0.82 24-26 1.10 | total $    +3
+  H1 lado | cruzamento apos 4 velas + SL 1500          op/mes  91.0 acerto  34% media/op $+0.02 | PF 20-22 0.85 2023 0.83 24-26 1.10 | total $  +165
+  H4+H1 | sai no cruzamento                            op/mes  73.4 acerto  23% media/op $-0.22 | PF 20-22 0.68 2023 0.61 24-26 1.06 | total $ -1360
+  H4+H1 | sai no cruzamento apos 4 velas               op/mes  51.5 acerto  35% media/op $-0.04 | PF 20-22 0.80 2023 0.75 24-26 1.10 | total $  -190
+  H4+H1 | cruzamento apos 4 velas + SL 1500            op/mes  52.9 acerto  34% media/op $-0.01 | PF 20-22 0.79 2023 0.74 24-26 1.13 | total $   -41
+  H4+forte | sai no cruzamento                         op/mes 109.0 acerto  26% media/op $-0.23 | PF 20-22 0.66 2023 0.75 24-26 1.05 | total $ -2102
+  H4+forte | sai no cruzamento apos 4 velas            op/mes  80.3 acerto  36% media/op $-0.25 | PF 20-22 0.73 2023 0.88 24-26 1.02 | total $ -1689
+  H4+forte | cruzamento apos 4 velas + SL 1500         op/mes  83.8 acerto  36% media/op $-0.10 | PF 20-22 0.75 2023 0.86 24-26 1.09 | total $  -728
+  H4+H1+forte | sai no cruzamento                      op/mes  56.0 acerto  24% media/op $-0.24 | PF 20-22 0.65 2023 0.60 24-26 1.07 | total $ -1111
+  H4+H1+forte | sai no cruzamento apos 4 velas         op/mes  43.1 acerto  35% media/op $-0.15 | PF 20-22 0.81 2023 0.73 24-26 1.04 | total $  -526
+  H4+H1+forte | cruzamento apos 4 velas + SL 1500      op/mes  44.0 acerto  34% media/op $-0.01 | PF 20-22 0.79 2023 0.71 24-26 1.13 | total $   -54
