@@ -77,6 +77,7 @@ int OnInit()
 }
 
 void PnxClear();
+bool FullBuild();
 
 void OnDeinit(const int reason)
 {
@@ -269,7 +270,7 @@ double   g_lastEntry = 0, g_lastSL = 0, g_lastTP = 0;
 datetime g_lastTime = 0;
 string   g_lastState = "";
 
-void Resolve()
+bool Resolve()
 {
    int n = g_nev;
    int strongIdx[];
@@ -304,7 +305,7 @@ void Resolve()
    MqlRates rr[];
    ArraySetAsSeries(rr, false);
    int nb = CopyRates(_Symbol, PERIOD_M30, 0, InpHistory * 2 + 700, rr);
-   if(nb < 200) return;
+   if(nb < MathMin(InpHistory, 1500)) return(false);
    ObjectsDeleteAll(0, "NXP");
 
    double F = (InpFixedStopUSD > 0.0) ? InpFixedStopUSD : 25.0;
@@ -438,14 +439,15 @@ void Resolve()
       PnxText(b + "_ST", endT, trd[q].sl, "SL " + DoubleToString(trd[q].sl, _Digits) + "  " + IntegerToString(slp), clrRed);
       PnxText(b + "_TT", endT, trd[q].tp, "ALVO " + DoubleToString(trd[q].tp, _Digits) + "  +" + IntegerToString(tpp), clrLime);
    }
+   return(true);
 }
 
-void ScanTF(ENUM_TIMEFRAMES tf, bool full)
+bool ScanTF(ENUM_TIMEFRAMES tf, bool full)
 {
    MqlRates r[];
    ArraySetAsSeries(r, false);
    int got = CopyRates(_Symbol, tf, 0, InpHistory + 300, r);   // r[0] = mais antiga
-   if(got < 300) return;
+   if(got < MathMin(InpHistory, 1500)) return(false);           // historico ainda carregando
 
    double e21[], e200[], aU[], aD[], e55[], atrE[], uW[], dW[], mH[];
    ArrayResize(e21, got); ArrayResize(e200, got); ArrayResize(aU, got); ArrayResize(aD, got); ArrayResize(e55, got); ArrayResize(atrE, got); ArrayResize(uW, got); ArrayResize(dW, got); ArrayResize(mH, got);
@@ -591,6 +593,7 @@ void ScanTF(ENUM_TIMEFRAMES tf, bool full)
          }
       }
    }
+   return(true);
 }
 
 string Pts(double priceDist) { return IntegerToString((long)MathRound(priceDist / _Point)); }
@@ -667,7 +670,25 @@ void UpdatePanel()
    PLabel("L9", LX, y, "Candle fecha", LBL); PLabel("V9", VX, y, cd, TXT);
    ChartRedraw(0);
 }
-void OnTimer() { UpdatePanel(); }
+bool FullBuild()
+{
+   ObjectsDeleteAll(0, "NXP");
+   g_nev = 0; ArrayResize(g_ev, 0);
+   for(int z = 0; z < NS; z++) { g_sigTime[z] = 0; g_sigDir[z] = 0; }
+   g_lastDir = 0; g_lastState = ""; g_lastCode = 0; g_lastEnd = 0; g_sN = 0; g_sW = 0; g_sNet = 0; g_sGross = 0; g_sGp = 0; g_sGl = 0; g_open = false;
+   bool ok = true;
+   if(InpS1 || InpS7 || InpS8 || InpS9) ok = ScanTF(PERIOD_M30, true) && ok;
+   if(InpS2 || InpS3 || InpS4 || InpS5 || InpS6) ok = ScanTF(PERIOD_H1, true) && ok;
+   if(ok) ok = Resolve();
+   g_started = ok;
+   return(ok);
+}
+void OnTimer()
+{
+   if(!g_started && iTime(_Symbol, PERIOD_M30, 0) > 0 && iTime(_Symbol, PERIOD_H1, 0) > 0)
+   {  if(FullBuild()) { g_lastBar30 = iTime(_Symbol, PERIOD_M30, 0); g_lastBar60 = iTime(_Symbol, PERIOD_H1, 0); } }
+   UpdatePanel();
+}
 
 void OnChartEvent(const int id, const long &lparam, const double &dparam, const string &sparam)
 {
@@ -685,15 +706,8 @@ int OnCalculate(const int rates_total, const int prev_calculated,
 
    if(!g_started || prev_calculated == 0)
    {
-      g_started = true;
-      ObjectsDeleteAll(0, "NXP");
-      g_nev = 0; ArrayResize(g_ev, 0);
-      for(int z = 0; z < NS; z++) { g_sigTime[z] = 0; g_sigDir[z] = 0; }
-      g_lastDir = 0; g_lastState = ""; g_lastCode = 0; g_lastEnd = 0; g_sN = 0; g_sW = 0; g_sNet = 0; g_sGross = 0;
-      if(InpS1 || InpS7 || InpS8 || InpS9) ScanTF(PERIOD_M30, true);
-      if(InpS2 || InpS3 || InpS4 || InpS5 || InpS6) ScanTF(PERIOD_H1, true);
+      if(!FullBuild()) return(0);          // historico M30/H1 ainda carregando: tenta de novo no proximo tick/segundo
       g_lastBar30 = t30; g_lastBar60 = t60;
-      Resolve();
       UpdatePanel();
       return(rates_total);
    }
