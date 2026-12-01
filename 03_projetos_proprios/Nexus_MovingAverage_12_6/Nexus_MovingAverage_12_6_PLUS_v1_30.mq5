@@ -362,6 +362,8 @@ int OnCalculate(const int rates_total,const int prev_calculated,
                 const long &volume[],const int &spread[])
   {
    if(rates_total<InpMovingPeriod+100) return 0;
+   // H4 EMA50/200 precisam estar calculadas; senao o filtro recusa tudo e nao aparece nenhuma seta
+   if(InpFiltroH4 && (BarsCalculated(g_e50)<210 || BarsCalculated(g_e200)<210)) { g_builtForBar=0; return 0; }
    ArraySetAsSeries(time,true);ArraySetAsSeries(open,true);
    ArraySetAsSeries(high,true);ArraySetAsSeries(low,true);
    ArraySetAsSeries(close,true);
