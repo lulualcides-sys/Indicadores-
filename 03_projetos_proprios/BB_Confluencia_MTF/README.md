@@ -1,0 +1,11 @@
+# BB Confluência MTF (M15 + M30 + H1)
+
+Indicador MQL5 (MT5) com Bollinger 20/2 dos três tempos gráficos no mesmo gráfico (recomendado: M15 ou M5).
+
+- **Linhas**: M15 (azul/laranja, finas), M30 (roxo/dourado, tracejadas), H1 (vermelho/amarelo, grossas).
+- **Painel**: %B de cada TF (0 = banda inferior, 0,5 = média, 1 = banda superior) + estado de confluência.
+- **Setas (modo Pullback, padrão)**: BUY quando %B de H1 e M30 > 0,5 e a vela M15 fechada toca a média e fecha acima dela. SELL é o oposto.
+- **Modo Reversão**: M15 fura a banda externa e volta para dentro, com M30/H1 esticados no mesmo lado.
+- **Sem repintura**: cada TF usa a última vela já fechada; seta somente após o fechamento da vela M15.
+
+Status: **não compilado nem testado no MetaEditor/MT5** (o ambiente não tem MT5). Nenhum backtest foi feito; as regras são hipóteses.
