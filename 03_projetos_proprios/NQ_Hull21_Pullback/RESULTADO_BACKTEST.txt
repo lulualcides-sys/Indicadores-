@@ -1,0 +1,24 @@
+
+== 20min
+  TRAILING (padrao do indicador) custo 0.00 | op/mes  90.9 acerto  50% | PF 20-22 1.02 2023 1.20 24-26 1.24 | total $  +3378 (+337807 pts) queda $506 anos+ 5/7
+  TRAILING (padrao do indicador) custo 0.40 | op/mes  90.9 acerto  50% | PF 20-22 0.81 2023 0.92 24-26 1.13 | total $   +359 (+35927 pts) queda $1790 anos+ 2/7
+  TP unico 1.5R                custo 0.00 | op/mes  91.8 acerto  40% | PF 20-22 0.98 2023 1.04 24-26 1.11 | total $  +1735 (+173473 pts) queda $491 anos+ 5/7
+  TP unico 1.5R                custo 0.40 | op/mes  91.8 acerto  40% | PF 20-22 0.81 2023 0.83 24-26 1.03 | total $  -1312 (-131167 pts) queda $2687 anos+ 2/7
+  tercos 1R/1.5R + runner      custo 0.00 | op/mes  25.3 acerto  40% | PF 20-22 0.94 2023 1.28 24-26 1.33 | total $  +1138 (+113847 pts) queda $311 anos+ 6/7
+  tercos 1R/1.5R + runner      custo 0.40 | op/mes  25.3 acerto  39% | PF 20-22 0.76 2023 1.00 24-26 1.22 | total $   +297 (+29687 pts) queda $787 anos+ 2/7
+
+== 15min
+  TRAILING (padrao do indicador) custo 0.00 | op/mes 123.8 acerto  49% | PF 20-22 0.98 2023 1.07 24-26 1.14 | total $  +2214 (+221392 pts) queda $536 anos+ 5/7
+  TRAILING (padrao do indicador) custo 0.40 | op/mes 123.8 acerto  48% | PF 20-22 0.74 2023 0.78 24-26 1.03 | total $  -1895 (-189488 pts) queda $2936 anos+ 2/7
+  TP unico 1.5R                custo 0.00 | op/mes 124.0 acerto  39% | PF 20-22 0.94 2023 0.99 24-26 1.07 | total $   +929 (+92882 pts) queda $683 anos+ 3/7
+  TP unico 1.5R                custo 0.40 | op/mes 124.0 acerto  39% | PF 20-22 0.76 2023 0.77 24-26 0.99 | total $  -3188 (-318758 pts) queda $3660 anos+ 2/7
+  tercos 1R/1.5R + runner      custo 0.00 | op/mes  30.8 acerto  39% | PF 20-22 1.02 2023 1.03 24-26 1.23 | total $   +928 (+92848 pts) queda $305 anos+ 4/7
+  tercos 1R/1.5R + runner      custo 0.40 | op/mes  30.8 acerto  38% | PF 20-22 0.79 2023 0.77 24-26 1.12 | total $    -94 (-9432 pts) queda $959 anos+ 3/7
+
+== 30min
+  TRAILING (padrao do indicador) custo 0.00 | op/mes  61.3 acerto  49% | PF 20-22 0.96 2023 1.08 24-26 1.15 | total $  +1588 (+158807 pts) queda $478 anos+ 4/7
+  TRAILING (padrao do indicador) custo 0.40 | op/mes  61.3 acerto  49% | PF 20-22 0.79 2023 0.88 24-26 1.07 | total $   -446 (-44633 pts) queda $1470 anos+ 3/7
+  TP unico 1.5R                custo 0.00 | op/mes  62.3 acerto  40% | PF 20-22 0.96 2023 1.00 24-26 1.07 | total $   +737 (+73654 pts) queda $609 anos+ 3/7
+  TP unico 1.5R                custo 0.40 | op/mes  62.3 acerto  40% | PF 20-22 0.83 2023 0.84 24-26 1.00 | total $  -1333 (-133266 pts) queda $1830 anos+ 2/7
+  tercos 1R/1.5R + runner      custo 0.00 | op/mes  21.6 acerto  38% | PF 20-22 0.95 2023 1.23 24-26 1.04 | total $   +179 (+17931 pts) queda $418 anos+ 4/7
+  tercos 1R/1.5R + runner      custo 0.40 | op/mes  21.6 acerto  38% | PF 20-22 0.79 2023 1.02 24-26 0.97 | total $   -537 (-53749 pts) queda $914 anos+ 3/7
