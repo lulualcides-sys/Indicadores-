@@ -29,3 +29,13 @@ Status: **não compilado nem testado no MetaEditor/MT5** (o ambiente não tem MT
 
 ## rev8 — 10 estratégias diferentes (lab3.py, 180 combinações)
 Correção BB a favor do H4, momentum Londres→NY, ORB abertura NY, 3TF com M15/H1/H4, inside bar H1, MACD H1, dia forte. Só 2/180 positivas no treino e no teste, ambas com PF de treino ≈1,00–1,04 (resultado compatível com acaso). Nenhuma aprovada como segunda estratégia.
+
+## rev9 — grade SL/TP em pontos (lab4.py, 39 estratégias × 54 saídas = 2106 testes)
+Robustez = % das 54 saídas positivas no treino E no teste. Aprovadas (>60%):
+| Estratégia | % saídas OK | Config escolhida | Total 2020-26 (0,01) | Queda | Anos + |
+|---|---|---|---|---|---|
+| Rompimento 3TF (M15+M30+H1) | 74% | SL 1100 / TP 3300 | ~+2270 | ~380 | 7/7 |
+| Correção na banda M15 a favor de H4 e H1 | 78% | SL 1100, sem TP, trail início 3000 dist 1500 | +1583 | 304 | 7/7 |
+| Momentum Londres→NY (12:45 UTC) | 63% | SL 1500, sem TP, trail 2200/1100 | +1022 | 199 | 7/7 |
+Correlação diária entre elas: 0,13–0,28. Carteira (0,01 cada): +4879, queda 505, 59% dos meses positivos.
+Com stop em ATR, a "correção" perdia; em pontos fixos passa — sensível à forma de saída. Viés de seleção presente (2106 testes).
