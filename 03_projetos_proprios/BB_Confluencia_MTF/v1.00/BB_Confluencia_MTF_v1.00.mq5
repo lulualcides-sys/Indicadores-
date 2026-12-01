@@ -66,6 +66,14 @@ input group "=== Sinais ==="
 input EMode   InpMode       = MODE_TOQUE_3TF; // Estratégia dos sinais
 input double  InpNearPct    = 10.0;   // Distância máxima da banda para contar como toque (% da largura)
 input double  InpTrendPB    = 0.50;   // %B de tendência (só no modo Pullback)
+input group "=== Operação simulada (SL / TP) ==="
+input double  InpSLBufferATR = 0.30;  // Folga do SL além da máxima/mínima da vela do sinal (x ATR)
+input double  InpTP1R       = 1.00;   // TP1 (múltiplo do risco R)
+input double  InpTP2R       = 1.50;   // TP2 (múltiplo do risco R)
+input double  InpTP3R       = 2.00;   // TP3 (múltiplo do risco R)
+input int     InpMaxHoldBars = 32;    // Máximo de velas aberta (fecha no preço se não bater SL/TP)
+input bool    InpShowLevels = true;   // Mostrar Entrada / SL / TP1 / TP2 / TP3 no gráfico
+input bool    InpShowResult = true;   // Mostrar resultado (+pts / x -pts) em cada seta
 input group "=== Exibição ==="
 input bool    InpShowM15    = true;   // Mostrar bandas do M15
 input bool    InpShowM30    = true;   // Mostrar bandas do M30
@@ -73,12 +81,17 @@ input bool    InpShowH1     = true;   // Mostrar bandas do H1
 input bool    InpPanel      = true;   // Mostrar painel de %B
 input int     InpMaxBars    = 3000;   // Quantidade de velas do histórico
 input group "=== Alertas ==="
-input bool    InpAlert      = true;   // Alerta sonoro/janela no sinal
+input bool    InpSound      = true;   // Som no sinal
+input string  InpSoundFile  = "alert.wav"; // Arquivo de som
+input bool    InpAlert      = false;  // Janela de alerta no sinal
 input bool    InpPush       = false;  // Notificação no celular (MT5 mobile)
 
 ENUM_TIMEFRAMES TF[3] = {PERIOD_M15, PERIOD_M30, PERIOD_H1};
 string          TFN[3] = {"M15","M30","H1"};
 int    hBB[3];
+int    hATR;
+string g_prefix;
+datetime g_lastSim=0;
 double B0[],B1[],B2[],B3[],B4[],B5[],B6[],B7[],B8[],BBuy[],BSell[];
 datetime lastAlertBar = 0;
 
@@ -98,11 +111,111 @@ int OnInit()
       hBB[k] = iBands(_Symbol,TF[k],InpPeriod,0,InpDev,PRICE_CLOSE);
       if(hBB[k]==INVALID_HANDLE) return INIT_FAILED;
    }
+   hATR = iATR(_Symbol,_Period,14);
+   if(hATR==INVALID_HANDLE) return INIT_FAILED;
+   if(InpTP1R<=0 || InpTP2R<InpTP1R || InpTP3R<InpTP2R || InpMaxHoldBars<1) return INIT_PARAMETERS_INCORRECT;
+   g_prefix="BBMTF_"+IntegerToString((long)ChartID())+"_";
    IndicatorSetString(INDICATOR_SHORTNAME,"BB Confluencia MTF");
    return INIT_SUCCEEDED;
 }
 
-void OnDeinit(const int r){ for(int k=0;k<3;k++) IndicatorRelease(hBB[k]); Comment(""); }
+void OnDeinit(const int r){ for(int k=0;k<3;k++) IndicatorRelease(hBB[k]); IndicatorRelease(hATR); ObjectsDeleteAll(0,g_prefix); }
+
+void Txt(const string id,datetime t,double price,string label,color c,int size=8)
+{
+   string n=g_prefix+id; ObjectDelete(0,n);
+   if(!ObjectCreate(0,n,OBJ_TEXT,0,t,price)) return;
+   ObjectSetString(0,n,OBJPROP_TEXT,label); ObjectSetString(0,n,OBJPROP_FONT,"Tahoma");
+   ObjectSetInteger(0,n,OBJPROP_FONTSIZE,size); ObjectSetInteger(0,n,OBJPROP_COLOR,c);
+   ObjectSetInteger(0,n,OBJPROP_ANCHOR,ANCHOR_LEFT); ObjectSetInteger(0,n,OBJPROP_HIDDEN,true);
+   ObjectSetInteger(0,n,OBJPROP_SELECTABLE,false);
+}
+void Lvl(const string id,datetime a,datetime b,double price,color c,ENUM_LINE_STYLE st)
+{
+   string n=g_prefix+id; ObjectDelete(0,n);
+   if(!ObjectCreate(0,n,OBJ_TREND,0,a,price,b,price)) return;
+   ObjectSetInteger(0,n,OBJPROP_COLOR,c); ObjectSetInteger(0,n,OBJPROP_STYLE,st);
+   ObjectSetInteger(0,n,OBJPROP_RAY_RIGHT,false); ObjectSetInteger(0,n,OBJPROP_HIDDEN,true);
+   ObjectSetInteger(0,n,OBJPROP_SELECTABLE,false);
+}
+void HUD(const string key,int y,string label,color c,int size=9)
+{
+   string n=g_prefix+"HUD_"+key;
+   if(ObjectFind(0,n)<0)
+   {
+      ObjectCreate(0,n,OBJ_LABEL,0,0,0);
+      ObjectSetInteger(0,n,OBJPROP_CORNER,CORNER_RIGHT_UPPER); ObjectSetInteger(0,n,OBJPROP_ANCHOR,ANCHOR_RIGHT_UPPER);
+      ObjectSetInteger(0,n,OBJPROP_XDISTANCE,16); ObjectSetString(0,n,OBJPROP_FONT,"Tahoma");
+      ObjectSetInteger(0,n,OBJPROP_HIDDEN,true); ObjectSetInteger(0,n,OBJPROP_SELECTABLE,false);
+   }
+   ObjectSetInteger(0,n,OBJPROP_YDISTANCE,y); ObjectSetInteger(0,n,OBJPROP_COLOR,c);
+   ObjectSetInteger(0,n,OBJPROP_FONTSIZE,size); ObjectSetString(0,n,OBJPROP_TEXT,label);
+}
+
+// Simula as operacoes (uma por vez): entrada na abertura da vela seguinte ao sinal,
+// 1/3 da posicao em cada TP, SL unico. Vela que toca SL e TP juntos conta SL (conservador).
+int g_green=0,g_red=0,g_neutral=0,g_open=0; double g_net=0;
+void Simulate(const int total,const datetime &time[],const double &open[],const double &high[],
+              const double &low[],const double &close[])
+{
+   ObjectsDeleteAll(0,g_prefix+"R_"); ObjectsDeleteAll(0,g_prefix+"L_");
+   g_green=g_red=g_neutral=g_open=0; g_net=0;
+   double atr[]; ArraySetAsSeries(atr,false);
+   if(CopyBuffer(hATR,0,0,total,atr)!=total) return;
+   int from=MathMax(1,total-InpMaxBars);
+   int i=from;
+   while(i<total-1)
+   {
+      int dir = (BBuy[i]!=EMPTY_VALUE) ? 1 : (BSell[i]!=EMPTY_VALUE ? -1 : 0);
+      if(dir==0){ i++; continue; }
+      int e=i+1; double entry=open[e];
+      double sl = dir==1 ? low[i]-InpSLBufferATR*atr[i] : high[i]+InpSLBufferATR*atr[i];
+      double R = MathAbs(entry-sl);
+      if(R<=_Point || (dir==1 && sl>=entry) || (dir==-1 && sl<=entry)){ i++; continue; }
+      double tp[3]; tp[0]=entry+dir*InpTP1R*R; tp[1]=entry+dir*InpTP2R*R; tp[2]=entry+dir*InpTP3R*R;
+      bool done[3]={false,false,false}; double pts=0; int left=3; int j=e; bool closed=false;
+      for(; j<total-1; j++)              // somente velas fechadas
+      {
+         bool hitSL = dir==1 ? low[j]<=sl : high[j]>=sl;
+         if(hitSL){ pts += left*(dir*(sl-entry))/_Point/3.0; left=0; closed=true; break; }
+         for(int k=0;k<3;k++) if(!done[k] && (dir==1 ? high[j]>=tp[k] : low[j]<=tp[k]))
+         { done[k]=true; left--; pts += (dir*(tp[k]-entry))/_Point/3.0; }
+         if(left==0){ closed=true; break; }
+         if(j-e+1>=InpMaxHoldBars){ pts += left*(dir*(close[j]-entry))/_Point/3.0; left=0; closed=true; break; }
+      }
+      string id=IntegerToString((long)time[i]);
+      if(closed)
+      {
+         g_net+=pts; int r=(int)MathRound(pts);
+         if(r>0) g_green++; else if(r<0) g_red++; else g_neutral++;
+         if(InpShowResult)
+         {
+            double y = dir==1 ? BBuy[i]-(high[i]-low[i])*0.6-_Point*20 : BSell[i]+(high[i]-low[i])*0.6+_Point*20;
+            Txt("R_"+id,time[i],y,(r>0?"+":(r<0?"x ":""))+IntegerToString(r)+" pts",(r>0?clrLimeGreen:(r<0?clrTomato:clrSilver)));
+         }
+         i=j+1;
+      }
+      else
+      {  // operacao aberta: desenha niveis ate a vela atual
+         g_open=1;
+         if(InpShowLevels)
+         {
+            datetime end=time[total-1]+PeriodSeconds()*5;
+            Lvl("L_ENT",time[e],end,entry,clrDodgerBlue,STYLE_DOT);
+            Lvl("L_SL",time[e],end,sl,clrTomato,STYLE_DASH);
+            Lvl("L_TP1",time[e],end,tp[0],done[0]?clrGray:clrLimeGreen,STYLE_DASH);
+            Lvl("L_TP2",time[e],end,tp[1],done[1]?clrGray:clrLimeGreen,STYLE_DASH);
+            Lvl("L_TP3",time[e],end,tp[2],done[2]?clrGray:clrGreen,STYLE_DASH);
+            Txt("L_TENT",end,entry,"ENT "+DoubleToString(entry,_Digits),clrDodgerBlue);
+            Txt("L_TSL",end,sl,"SL "+DoubleToString(sl,_Digits),clrTomato);
+            Txt("L_TTP1",end,tp[0],"TP1 "+DoubleToString(tp[0],_Digits),clrLimeGreen);
+            Txt("L_TTP2",end,tp[1],"TP2 "+DoubleToString(tp[1],_Digits),clrLimeGreen);
+            Txt("L_TTP3",end,tp[2],"TP3 "+DoubleToString(tp[2],_Digits),clrGreen);
+         }
+         break;
+      }
+   }
+}
 
 // Ultima vela FECHADA do timeframe tf no instante 'at' (fechamento da vela do grafico).
 int ClosedShift(ENUM_TIMEFRAMES tf, datetime at)
@@ -190,17 +303,24 @@ int OnCalculate(const int total,const int prev,const datetime &time[],const doub
       {
          lastAlertBar=time[i];
          string msg=StringFormat("%s BB MTF %s | %%B M15 %.2f M30 %.2f H1 %.2f",_Symbol,buy?"BUY":"SELL",pb[0],pb[1],pb[2]);
+         if(InpSound) PlaySound(InpSoundFile);
          if(InpAlert) Alert(msg);
          if(InpPush)  SendNotification(msg);
       }
    }
 
+   if(time[total-1]!=g_lastSim){ g_lastSim=time[total-1]; Simulate(total,time,open,high,low,close); }
    if(InpPanel)
    {
-      string st = (pb[2]>InpTrendPB && pb[1]>InpTrendPB) ? "ALTA (H1+M30 acima da media)" :
-                  (pb[2]<1-InpTrendPB && pb[1]<1-InpTrendPB) ? "BAIXA (H1+M30 abaixo da media)" : "SEM CONFLUENCIA";
-      Comment(StringFormat("BB Confluencia MTF (20,2) - velas fechadas\n%%B M15: %.2f\n%%B M30: %.2f\n%%B H1 : %.2f\nEstado: %s",
-              pb[0],pb[1],pb[2],st));
+      HUD("TITLE",15,"BB CONFLUENCIA MTF | "+StringSubstr(EnumToString(_Period),7),clrWhite,9);
+      HUD("GREEN",37,"GREEN: "+IntegerToString(g_green),clrLimeGreen,9);
+      HUD("RED",56,"RED: "+IntegerToString(g_red),clrTomato,9);
+      int net=(int)MathRound(g_net);
+      HUD("TOTAL",78,"TOTAL: "+(net>=0?"+":"")+IntegerToString(net)+" pts",(net>=0?clrLimeGreen:clrTomato),10);
+      HUD("OPS",100,"Fechadas: "+IntegerToString(g_green+g_red+g_neutral)+" | Aberta: "+IntegerToString(g_open),clrSilver,8);
+      HUD("PB",118,StringFormat("%%B  M15 %.2f | M30 %.2f | H1 %.2f",pb[0],pb[1],pb[2]),clrSilver,8);
+      HUD("NOTE",136,"Simulado | 1/3 em TP1 TP2 TP3",clrSilver,7);
    }
+   ChartRedraw(0);
    return total;
 }
