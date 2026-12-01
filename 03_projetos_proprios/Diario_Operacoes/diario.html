@@ -1,0 +1,223 @@
+<title>Diário XAUUSD</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: uma coluna de trabalho no celular; formulário, resumo por filtro e lista de operações. */
+:root{
+  --bg:#f4f5f2; --panel:#ffffff; --fg:#1b1f1c; --muted:#5d665f; --line:#d9ddd6;
+  --gold:#a8790f; --gold-soft:#f3e7c7; --win:#1d7a46; --win-soft:#dff1e6; --loss:#b3362c; --loss-soft:#f7e0dd;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#121513; --panel:#1b1f1c; --fg:#e8ebe6; --muted:#9aa39c; --line:#2d332f;
+  --gold:#e0b24a; --gold-soft:#3a3018; --win:#5fcf8d; --win-soft:#173325; --loss:#f07c70; --loss-soft:#3a1d1a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121513; --panel:#1b1f1c; --fg:#e8ebe6; --muted:#9aa39c; --line:#2d332f;
+  --gold:#e0b24a; --gold-soft:#3a3018; --win:#5fcf8d; --win-soft:#173325; --loss:#f07c70; --loss-soft:#3a1d1a; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:15px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+main{max-width:760px;margin:0 auto;display:grid;gap:22px}
+h1{font-size:1.45rem;margin:0;font-weight:600;text-wrap:balance}
+h2{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px;font-weight:600}
+.sub{color:var(--muted);margin:4px 0 0;max-width:62ch}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+section.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+form{display:grid;gap:14px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+label{display:grid;gap:4px;font-size:.85rem;color:var(--muted);min-width:0}
+input,select,textarea{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:9px 10px;width:100%;min-width:0}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+fieldset{border:1px dashed var(--line);border-radius:8px;padding:10px 12px;margin:0;display:grid;gap:8px}
+legend{font-size:.8rem;color:var(--gold);padding:0 6px;font-weight:600}
+.check{display:flex;gap:8px;align-items:center;color:var(--fg);font-size:.92rem}
+.check input{width:auto}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1 1 0;min-width:90px}
+button{font:inherit;cursor:pointer;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--fg);padding:9px 12px}
+button.primary{background:var(--gold);border-color:var(--gold);color:#fff;font-weight:600}
+button[aria-pressed="true"]{background:var(--gold-soft);border-color:var(--gold);color:var(--fg);font-weight:600}
+.hint{font-size:.8rem;color:var(--muted)}
+.status{font-size:.85rem;color:var(--muted);min-height:1.2em}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.kpi{border-left:3px solid var(--line);padding:2px 0 2px 10px}
+.kpi b{display:block;font-size:1.25rem;font-family:var(--mono);font-variant-numeric:tabular-nums;font-weight:500}
+.kpi span{font-size:.78rem;color:var(--muted)}
+.pos{color:var(--win)} .neg{color:var(--loss)}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:600;color:var(--muted);font-size:.78rem}
+td.num,th.num{text-align:right}
+.list{display:grid;gap:8px}
+.trade{border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:grid;gap:4px;background:var(--bg)}
+.trade .top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
+.pill{font-size:.75rem;padding:2px 8px;border-radius:99px;font-weight:600}
+.pill.buy{background:var(--win-soft);color:var(--win)} .pill.sell{background:var(--loss-soft);color:var(--loss)}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:.72rem;border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--muted)}
+.tag.ok{border-color:var(--win);color:var(--win)} .tag.no{border-color:var(--loss);color:var(--loss)}
+.note{color:var(--muted);font-size:.88rem;overflow-wrap:anywhere}
+.actions{display:flex;gap:8px;justify-content:flex-end}
+.actions button{padding:4px 10px;font-size:.8rem}
+.empty{color:var(--muted);padding:12px 0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<main>
+  <header>
+    <h1>Diário XAUUSD</h1>
+    <p class="sub">Registre cada operação real. Com 30 a 50 registros dá para ver quais condições trazem lucro e transformar sua leitura em regra.</p>
+  </header>
+
+  <section class="box" aria-labelledby="t-nova">
+    <h2 id="t-nova">Nova operação</h2>
+    <form id="f">
+      <div class="row">
+        <label for="dt">Data e hora<input id="dt" type="datetime-local" required></label>
+        <label>Direção
+          <div class="seg" role="group" aria-label="Direção">
+            <button type="button" id="dirV" aria-pressed="true">Venda</button>
+            <button type="button" id="dirC" aria-pressed="false">Compra</button>
+          </div>
+        </label>
+        <label for="lote">Lote<input id="lote" type="number" step="0.01" min="0.01" value="0.01" class="num"></label>
+      </div>
+      <div class="row">
+        <label for="ent">Preço de entrada<input id="ent" type="number" step="0.01" inputmode="decimal" class="num" placeholder="3610,18"></label>
+        <label for="sl">Stop (pontos)<input id="sl" type="number" step="1" inputmode="numeric" class="num" placeholder="1293"></label>
+        <label for="tp">Alvo (pontos)<input id="tp" type="number" step="1" inputmode="numeric" class="num" placeholder="1102"></label>
+      </div>
+      <fieldset>
+        <legend>Leitura na entrada</legend>
+        <label class="check" for="b15"><input id="b15" type="checkbox"> M15 tocou a banda</label>
+        <label class="check" for="b30"><input id="b30" type="checkbox"> M30 tocou a banda</label>
+        <label class="check" for="b60"><input id="b60" type="checkbox"> H1 também já tinha tocado</label>
+        <div class="row">
+          <label for="dist">Distância até a banda do H1 (pontos)<input id="dist" type="number" step="1" inputmode="numeric" class="num" placeholder="1670"></label>
+          <label for="h4">Tendência H4 (EMA50 × EMA200)
+            <select id="h4"><option value="favor">A favor da operação</option><option value="contra">Contra a operação</option><option value="nsei" selected>Não conferi</option></select>
+          </label>
+        </div>
+      </fieldset>
+      <div class="row">
+        <label for="saida">Como saiu
+          <select id="saida"><option value="aberta">Ainda aberta</option><option value="tp">Bateu o alvo</option><option value="sl">Bateu o stop</option><option value="movel">Stop móvel</option><option value="manual">Fechei na mão</option></select>
+        </label>
+        <label for="res">Resultado em US$<input id="res" type="number" step="0.01" inputmode="decimal" class="num" placeholder="+11,02 ou -12,93"></label>
+      </div>
+      <label for="mot">Por que entrei / o que vi<textarea id="mot" rows="2" placeholder="M15 e M30 no suporte, H1 ainda longe, candle de força..."></textarea></label>
+      <div class="actions"><span class="status" id="st" role="status"></span><button class="primary" type="submit" id="save">Salvar operação</button></div>
+    </form>
+  </section>
+
+  <section class="box" aria-labelledby="t-res">
+    <h2 id="t-res">Resumo</h2>
+    <div class="kpis" id="kpis"></div>
+  </section>
+
+  <section class="box" aria-labelledby="t-filt">
+    <h2 id="t-filt">Resultado por condição</h2>
+    <p class="hint">Os dois filtros que passaram no backtest de 2020–2026: H4 a favor e banda do H1 a 1100 pontos ou mais.</p>
+    <div class="tablewrap"><table><thead><tr><th>Condição</th><th class="num">Ops</th><th class="num">Acerto</th><th class="num">Resultado</th><th class="num">Média</th></tr></thead><tbody id="tb"></tbody></table></div>
+  </section>
+
+  <section class="box" aria-labelledby="t-ops">
+    <h2 id="t-ops">Operações</h2>
+    <div class="list" id="list"><p class="empty">Carregando…</p></div>
+  </section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+let db=null, col=null, rows=[], dir='venda';
+const fmtUSD=v=>(v>0?'+':'')+v.toFixed(2).replace('.',',');
+function pad(n){return String(n).padStart(2,'0')}
+function nowLocal(){const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`}
+$('dt').value=nowLocal();
+function setDir(d){dir=d;$('dirV').setAttribute('aria-pressed',d==='venda');$('dirC').setAttribute('aria-pressed',d==='compra')}
+$('dirV').onclick=()=>setDir('venda'); $('dirC').onclick=()=>setDir('compra');
+function num(id){const v=$(id).value.trim().replace(',','.');return v===''?null:Number(v)}
+
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+
+function stat(arr){const c=arr.filter(r=>typeof r.resultado==='number'&&r.saida!=='aberta');const s=c.reduce((a,r)=>a+r.resultado,0);const w=c.filter(r=>r.resultado>0).length;return{n:c.length,s,w,acc:c.length?w/c.length*100:null,avg:c.length?s/c.length:null}}
+
+function render(){
+  const k=$('kpis');k.replaceChildren();
+  const a=stat(rows);
+  const gp=rows.filter(r=>r.saida!=='aberta'&&r.resultado>0).reduce((x,r)=>x+r.resultado,0);
+  const gl=-rows.filter(r=>r.saida!=='aberta'&&r.resultado<0).reduce((x,r)=>x+r.resultado,0);
+  const items=[['Operações fechadas',String(a.n),''],['Acerto',a.acc==null?'—':a.acc.toFixed(0)+'%',''],
+    ['Resultado',fmtUSD(a.s),a.s>0?'pos':a.s<0?'neg':''],['Fator de lucro',gl>0?(gp/gl).toFixed(2):'—','']];
+  for(const [l,v,c] of items){const d=el('div','kpi');const b=el('b',c,v);d.append(b,el('span',null,l));k.append(d)}
+
+  const tb=$('tb');tb.replaceChildren();
+  const conds=[['Todas',()=>true],['H4 a favor',r=>r.h4==='favor'],['H4 contra',r=>r.h4==='contra'],
+    ['H1 a ≥ 1100 pts',r=>r.distH1!=null&&r.distH1>=1100],['H1 a < 1100 pts',r=>r.distH1!=null&&r.distH1<1100],
+    ['H4 a favor e H1 a ≥ 1100',r=>r.h4==='favor'&&r.distH1!=null&&r.distH1>=1100],
+    ['M15 e M30 na banda, H1 não',r=>r.m15&&r.m30&&!r.h1],['H1 já tinha tocado',r=>r.h1],
+    ['Compras',r=>r.direcao==='compra'],['Vendas',r=>r.direcao==='venda'],
+    ['Saída manual',r=>r.saida==='manual']];
+  for(const [name,fn] of conds){const s=stat(rows.filter(fn));const tr=el('tr');
+    tr.append(el('td',null,name),el('td','num',String(s.n)),el('td','num',s.acc==null?'—':s.acc.toFixed(0)+'%'),
+      el('td','num '+(s.s>0?'pos':s.s<0?'neg':''),s.n?fmtUSD(s.s):'—'),el('td','num',s.avg==null?'—':fmtUSD(s.avg)));tb.append(tr)}
+
+  const L=$('list');L.replaceChildren();
+  if(!rows.length){L.append(el('p','empty','Nenhuma operação ainda. Preencha o formulário acima e toque em Salvar operação.'));return}
+  for(const r of rows){
+    const c=el('div','trade');const top=el('div','top');
+    const left=el('div');left.append(el('span','pill '+(r.direcao==='compra'?'buy':'sell'),r.direcao==='compra'?'Compra':'Venda'),document.createTextNode(' '),el('span','num',(r.data||'').replace('T',' ')+(r.entrada!=null?'  @ '+String(r.entrada).replace('.',','):'')));
+    const res=r.saida==='aberta'?el('b',null,'aberta'):el('b','num '+(r.resultado>0?'pos':r.resultado<0?'neg':''),typeof r.resultado==='number'?fmtUSD(r.resultado)+' US$':'—');
+    top.append(left,res);c.append(top);
+    const tags=el('div','tags');
+    const t=(txt,ok)=>tags.append(el('span','tag'+(ok===true?' ok':ok===false?' no':''),txt));
+    t('M15 '+(r.m15?'✓':'—'),r.m15||null);t('M30 '+(r.m30?'✓':'—'),r.m30||null);t('H1 '+(r.h1?'tocou':'não tocou'));
+    t('H4 '+({favor:'a favor',contra:'contra',nsei:'?'}[r.h4]||'?'),r.h4==='favor'?true:r.h4==='contra'?false:null);
+    if(r.distH1!=null)t('dist. H1 '+r.distH1+' pts',r.distH1>=1100);
+    if(r.sl!=null)t('SL '+r.sl);if(r.tp!=null)t('TP '+r.tp);t({aberta:'aberta',tp:'alvo',sl:'stop',movel:'stop móvel',manual:'manual'}[r.saida]||r.saida);
+    c.append(tags);
+    if(r.motivo)c.append(el('p','note',r.motivo));
+    if(r.saida==='aberta'){
+      const fx=el('div','actions');const sel=el('select');sel.setAttribute('aria-label','Como saiu');
+      for(const [v,t] of [['tp','Bateu o alvo'],['sl','Bateu o stop'],['movel','Stop móvel'],['manual','Fechei na mão']]){const o=el('option',null,t);o.value=v;sel.append(o)}
+      const inp=el('input','num');inp.type='number';inp.step='0.01';inp.placeholder='US$';inp.setAttribute('aria-label','Resultado em US$');inp.style.maxWidth='110px';sel.style.maxWidth='150px';
+      const ok=el('button','primary','Registrar saída');
+      ok.onclick=async()=>{const v=inp.value.trim().replace(',','.');if(v===''){inp.focus();return}
+        ok.disabled=true;try{await col.doc(r._id).update({saida:sel.value,resultado:Number(v)})}catch(e){$('st').textContent='Não salvou a saída: '+(e&&e.message||e);ok.disabled=false}};
+      fx.append(sel,inp,ok);c.append(fx);
+    }
+    const act=el('div','actions');const del=el('button',null,'Excluir');
+    del.onclick=async()=>{ if(del.dataset.confirm!=='1'){del.dataset.confirm='1';del.textContent='Confirmar exclusão';setTimeout(()=>{del.dataset.confirm='';del.textContent='Excluir'},4000);return}
+      try{await col.doc(r._id).delete()}catch(e){$('st').textContent='Não consegui excluir: '+(e&&e.message||e)} };
+    act.append(del);c.append(act);L.append(c);
+  }
+}
+
+$('f').addEventListener('submit',async ev=>{
+  ev.preventDefault();
+  if(!col){$('st').textContent='Sem conexão com o armazenamento. Abra a página logado no claude.ai.';return}
+  const rec={data:$('dt').value,direcao:dir,lote:num('lote'),entrada:num('ent'),sl:num('sl'),tp:num('tp'),
+    m15:$('b15').checked,m30:$('b30').checked,h1:$('b60').checked,distH1:num('dist'),h4:$('h4').value,
+    saida:$('saida').value,resultado:num('res'),motivo:$('mot').value.trim(),criadoEm:Date.now()};
+  if(rec.saida!=='aberta'&&rec.resultado==null){$('st').textContent='Informe o resultado em US$ ou marque "Ainda aberta".';return}
+  $('save').disabled=true;$('st').textContent='Salvando…';
+  try{await col.add(rec);$('st').textContent='Salvo.';
+    for(const id of ['ent','sl','tp','dist','res','mot'])$(id).value='';for(const id of ['b15','b30','b60'])$(id).checked=false;
+    $('saida').value='aberta';$('h4').value='nsei';$('dt').value=nowLocal();
+  }catch(e){$('st').textContent='Não salvou: '+(e&&e.message||e)}
+  finally{$('save').disabled=false}
+});
+
+render();
+(async()=>{
+  const timer=setTimeout(()=>{if(!rows.length)$('list').replaceChildren(el('p','empty','O armazenamento não respondeu. Confira a conexão e abra a página logado no claude.ai.'))},10000);
+  try{db=await window.claude?.use?.('db')}catch(e){db=null}
+  if(!db){clearTimeout(timer);$('list').replaceChildren(el('p','empty','Armazenamento indisponível nesta visualização. Abra a página logado no claude.ai para salvar operações.'));return}
+  col=db.collection('operacoes');
+  col.orderBy('data','desc').onSnapshot(s=>{clearTimeout(timer);rows=s.docs.map(d=>Object.assign({_id:d.id},d.data()));render()},
+    e=>{clearTimeout(timer);$('st').textContent='Erro ao ler as operações: '+(e&&e.message||e)});
+})();
+</script>
