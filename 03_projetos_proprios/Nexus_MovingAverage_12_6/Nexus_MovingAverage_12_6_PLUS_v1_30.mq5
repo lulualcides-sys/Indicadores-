@@ -50,7 +50,7 @@ input group "03 | PLANO VIRTUAL OPCIONAL (NAO FAZ PARTE DO EA ORIGINAL)"
 input int                 InpATRPeriod=14;
 input double              InpStopATR=1.0;
 input double              InpTargetR=1.5;
-input int                 InpMaxHoldBars=0;     // 0 = no timeout
+input int                 InpMaxHoldBars=500;   // Maximo de velas aberta (500 M15 ~ 5 dias; igual ao backtest). 0 = sem limite
 input double              InpCostPoints=0.0;   // manually estimated, default GROSS
 input double              InpLotForUSD=0.0;     // 0=no fictitious USD estimate
 input group "04 | REFERENCIA DO EA ORIGINAL, NAO CALCULA SINAIS"
@@ -333,7 +333,7 @@ void DrawPanel()
      { if(MathAbs(a[0]-b[0])/b[0]<0.002){tt="LATERAL";tc=clrGold;} else if(a[0]>b[0]){tt="ALTA";tc=clrLime;} else {tt="BAIXA";tc=clrRed;} }
    PLabel("L1",LX,y,"Tendência",LBL); PLabel("V1",VX,y,tt,tc); y+=RH;
    string sg="—"; color sc=LBL;
-   if(g_lastDir!=0){ sg=(g_lastDir>0?"COMPRA  ":"VENDA  ")+TimeToString(g_lastSigT,TIME_MINUTES); sc=(g_lastDir>0?clrLime:clrRed); }
+   if(g_lastDir!=0){ sg=(g_lastDir>0?"COMPRA  ":"VENDA  ")+(TimeCurrent()-g_lastSigT>86400?TimeToString(g_lastSigT,TIME_DATE|TIME_MINUTES):TimeToString(g_lastSigT,TIME_MINUTES)); sc=(g_lastDir>0?clrLime:clrRed); }
    PLabel("L2",LX,y,"Sinal",LBL); PLabel("V2",VX,y,sg,sc); y+=RH;
    bool op=(g_opDir!=0), virt=(InpExitMode==NQ_VIRTUAL_TP_SL);
    PLabel("L3",LX,y,"Entrada",LBL); PLabel("V3",VX,y,op?DoubleToString(g_opEn,_Digits):"—",TXT); y+=RH;
@@ -428,6 +428,9 @@ int OnCalculate(const int rates_total,const int prev_calculated,
                shouldClose=(p.direction>0 ? sellCross:buyCross);
                if(shouldClose && InpSaidaValida && !SinalValido(-p.direction,signalBar,time[j],open,high,low,close)) shouldClose=false;
                if(shouldClose) exitPrice=open[j];
+               // limite de tempo (igual ao backtest): fecha na abertura da vela atual
+               if(!shouldClose && InpMaxHoldBars>0 && p.barsHeld>=InpMaxHoldBars)
+                 { exitPrice=open[j]; closeWhy=NQ_CLOSE_TIMEOUT; shouldClose=true; }
               }
            }
          else if(signalBar<=p.entryShift)
