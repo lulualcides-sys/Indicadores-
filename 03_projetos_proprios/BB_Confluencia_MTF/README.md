@@ -10,3 +10,10 @@ Indicador MQL5 (MT5) com Bollinger 20/2 dos três tempos gráficos no mesmo grá
 - **Sem repintura**: cada TF usa a última vela já fechada; seta somente após o fechamento da vela M15.
 
 Status: **não compilado nem testado no MetaEditor/MT5** (o ambiente não tem MT5). Nenhum backtest foi feito; as regras são hipóteses.
+
+## v1.00 rev5 — modo padrão: ROMPIMENTO 3TF (único positivo no backtest)
+- **BUY**: vela M15 fechada chega a 10% da banda **superior** do M15, M30 e H1; fecha **dentro** da banda superior do M15; média do H1 **subindo** vs 4h antes. **SELL** é o espelho.
+- Saída: SL 1100 pts, TP 2200 pts fixos (sem stop móvel), máx. 96 velas M15.
+- Backtest Python, XAUUSD 02/01/2020–11/11/2026 (M1→M15), custo 0,40/op, lote 0,01: **2743 op, 40% GREEN, +1741 USD, PF 1,10, pior queda 359 USD**. Treino 2020–23 +575; teste fora da amostra 2024–26 +1166. Anos negativos: 2021 (-44), 2022 (-37). Com custo 0,80: +644, PF 1,04.
+- Margem pequena: spread maior ou execução pior zera o lucro. Pior queda (359 USD) > conta de 139 USD com lote 0,01.
+- O modo "Toque 3TF" (contra a banda) perdeu em todos os anos (-4005 USD).

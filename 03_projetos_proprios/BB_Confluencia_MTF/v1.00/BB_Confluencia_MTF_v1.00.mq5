@@ -56,22 +56,26 @@ enum EMode
 {
    MODE_PULLBACK=0,   // Pullback na média (seguir tendência)
    MODE_REVERSAO=1,   // Reversão: furou a banda e voltou
-   MODE_TOQUE_3TF=2   // Toque nas bandas dos 3 tempos (M15+M30+H1)
+   MODE_TOQUE_3TF=2,  // Toque nas bandas dos 3 tempos: contra (perdeu no backtest)
+   MODE_ROMPIMENTO=3  // Rompimento 3 tempos: a favor (positivo no backtest)
 };
 
 input group "=== Bandas de Bollinger ==="
 input int     InpPeriod     = 20;     // Período das bandas
 input double  InpDev        = 2.0;    // Desvio padrão
 input group "=== Sinais ==="
-input EMode   InpMode       = MODE_TOQUE_3TF; // Estratégia dos sinais
+input EMode   InpMode       = MODE_ROMPIMENTO; // Estratégia dos sinais
 input double  InpNearPct    = 10.0;   // Distância máxima da banda para contar como toque (% da largura)
 input double  InpTrendPB    = 0.50;   // %B de tendência (só no modo Pullback)
 input group "=== Operação simulada (SL / TP) ==="
+input bool    InpFixedPts   = true;   // SL/TP fixos em pontos (testado: SL 1100 / TP 2200)
+input int     InpSLPts      = 1100;   // SL em pontos (1100 = 11,00 no preço do ouro)
+input int     InpTPPts      = 2200;   // TP em pontos (2200 = 22,00)
 input double  InpSLBufferATR = 0.30;  // Folga do SL além da máxima/mínima da vela do sinal (x ATR)
 input double  InpTP1R       = 1.00;   // TP1 (múltiplo do risco R)
 input double  InpTP2R       = 1.50;   // TP2 (múltiplo do risco R)
 input double  InpTP3R       = 2.00;   // TP3 (múltiplo do risco R)
-input int     InpMaxHoldBars = 32;    // Máximo de velas aberta (fecha no preço se não bater SL/TP)
+input int     InpMaxHoldBars = 96;    // Máximo de velas aberta (fecha no preço se não bater SL/TP)
 input bool    InpShowLevels = true;   // Mostrar Entrada / SL / TP1 / TP2 / TP3 no gráfico
 input bool    InpShowResult = true;   // Mostrar resultado (+pts / x -pts) em cada seta
 input group "=== Exibição ==="
@@ -170,9 +174,11 @@ void Simulate(const int total,const datetime &time[],const double &open[],const 
       if(dir==0){ i++; continue; }
       int e=i+1; double entry=open[e];
       double sl = dir==1 ? low[i]-InpSLBufferATR*atr[i] : high[i]+InpSLBufferATR*atr[i];
+      if(InpFixedPts) sl = entry - dir*InpSLPts*_Point;
       double R = MathAbs(entry-sl);
       if(R<=_Point || (dir==1 && sl>=entry) || (dir==-1 && sl<=entry)){ i++; continue; }
       double tp[3]; tp[0]=entry+dir*InpTP1R*R; tp[1]=entry+dir*InpTP2R*R; tp[2]=entry+dir*InpTP3R*R;
+      if(InpFixedPts){ tp[0]=tp[1]=tp[2]=entry+dir*InpTPPts*_Point; }
       bool done[3]={false,false,false}; double pts=0; int left=3; int j=e; bool closed=false;
       for(; j<total-1; j++)              // somente velas fechadas
       {
@@ -290,6 +296,21 @@ int OnCalculate(const int total,const int prev,const datetime &time[],const doub
          sell = nearUp && !nearLo;
          buy  = nearLo && !nearUp;
       }
+      else if(InpMode==MODE_ROMPIMENTO)
+      {  // tocou a banda SUPERIOR das 3, M15 fechou dentro da banda e media H1 subindo (vs 4h) -> BUY
+         bool nearUp=true, nearLo=true;
+         for(int k=0;k<3;k++)
+         {
+            double tol=(up[k]-lo[k])*InpNearPct/100.0;
+            if(hi[0] < up[k]-tol) nearUp=false;
+            if(lw[0] > lo[k]+tol) nearLo=false;
+         }
+         double a[1]; double midOld=mid[2];
+         int sH=ClosedShift(PERIOD_H1,at);
+         if(sH>=0 && CopyBuffer(hBB[2],0,sH+4,1,a)==1) midOld=a[0];
+         buy  = nearUp && !nearLo && cl[0]<up[0] && mid[2]>midOld;
+         sell = nearLo && !nearUp && cl[0]>lo[0] && mid[2]<midOld;
+      }
       else
       {  // reversao: M15 rompe banda externa e volta para dentro, alinhado com M30 e H1 esticados
          buy  = lw[0]<=lo[0] && cl[0]>lo[0] && pb[1]<0.2 && pb[2]<0.3;
@@ -319,7 +340,7 @@ int OnCalculate(const int total,const int prev,const datetime &time[],const doub
       HUD("TOTAL",78,"TOTAL: "+(net>=0?"+":"")+IntegerToString(net)+" pts",(net>=0?clrLimeGreen:clrTomato),10);
       HUD("OPS",100,"Fechadas: "+IntegerToString(g_green+g_red+g_neutral)+" | Aberta: "+IntegerToString(g_open),clrSilver,8);
       HUD("PB",118,StringFormat("%%B  M15 %.2f | M30 %.2f | H1 %.2f",pb[0],pb[1],pb[2]),clrSilver,8);
-      HUD("NOTE",136,"Simulado | 1/3 em TP1 TP2 TP3",clrSilver,7);
+      HUD("NOTE",136,(InpFixedPts?"Simulado | SL "+IntegerToString(InpSLPts)+" TP "+IntegerToString(InpTPPts)+" pts":"Simulado | 1/3 em TP1 TP2 TP3"),clrSilver,7);
    }
    ChartRedraw(0);
    return total;
