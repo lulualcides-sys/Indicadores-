@@ -22,11 +22,11 @@ COMMON_HEAD = r'''//+-----------------------------------------------------------
 #property indicator_label4 "BUY"
 #property indicator_type4  DRAW_ARROW
 #property indicator_color4 clrLime
-#property indicator_width4 2
+#property indicator_width4 1
 #property indicator_label5 "SELL"
 #property indicator_type5  DRAW_ARROW
-#property indicator_color5 clrTomato
-#property indicator_width5 2
+#property indicator_color5 clrRed
+#property indicator_width5 1
 
 input group "=== Saída (pontos: 100 = 1,00 no preço do ouro) ==="
 input int    InpSLPts      = %(SL)d;   // Stop loss (pontos)
@@ -52,6 +52,9 @@ double g_tgt[];   // alvo em preco definido pelo sinal (0 = usar InpTP1Pts)
 int hBB15,hBB30,hBB60,hE50,hE200;
 string g_prefix; datetime g_lastBar=0, g_lastAlert=0;
 int g_green=0,g_red=0,g_neutral=0,g_open=0; double g_net=0;
+double g_gp=0,g_gl=0;                 // soma de ganhos / perdas (pts) para o PF
+int g_lastDir=0; datetime g_lastSigT=0; // ultimo sinal confirmado
+int g_dir=0; double g_en=0,g_sl=0,g_tp=0; bool g_tpLive=false; // operacao aberta
 
 int OnInit()
 {
@@ -67,12 +70,14 @@ int OnInit()
    hE200=iMA(_Symbol,PERIOD_H4,200,0,MODE_EMA,PRICE_CLOSE);
    if(hBB15==INVALID_HANDLE||hBB30==INVALID_HANDLE||hBB60==INVALID_HANDLE||hE50==INVALID_HANDLE||hE200==INVALID_HANDLE) return INIT_FAILED;
    g_prefix="%(PFX)s_"+IntegerToString((long)ChartID())+"_";
+   EventSetTimer(1);
    IndicatorSetString(INDICATOR_SHORTNAME,"%(SHORT)s");
    return INIT_SUCCEEDED;
 }
 void OnDeinit(const int r)
 {
    IndicatorRelease(hBB15);IndicatorRelease(hBB30);IndicatorRelease(hBB60);IndicatorRelease(hE50);IndicatorRelease(hE200);
+   EventKillTimer();
    ObjectsDeleteAll(0,g_prefix);
 }
 //--- ultima vela FECHADA de tf no instante 'at'
@@ -116,19 +121,72 @@ void Lvl(const string id,datetime a,datetime b,double price,color c,ENUM_LINE_ST
    ObjectSetInteger(0,n,OBJPROP_RAY_RIGHT,false); ObjectSetInteger(0,n,OBJPROP_HIDDEN,true);
    ObjectSetInteger(0,n,OBJPROP_SELECTABLE,false);
 }
-void HUD(const string key,int y,string label,color c,int size=9)
+//--- Painel padrao (estilo NQ HULL21): canto superior esquerdo, fundo escuro, rotulo | valor.
+void PLabel(const string key,int x,int y,const string txt,color c,int size=9,const string font="Tahoma")
 {
-   string n=g_prefix+"HUD_"+key;
+   string n=g_prefix+"P_"+key;
    if(ObjectFind(0,n)<0)
    {
       ObjectCreate(0,n,OBJ_LABEL,0,0,0);
-      ObjectSetInteger(0,n,OBJPROP_CORNER,CORNER_RIGHT_UPPER); ObjectSetInteger(0,n,OBJPROP_ANCHOR,ANCHOR_RIGHT_UPPER);
-      ObjectSetInteger(0,n,OBJPROP_XDISTANCE,16); ObjectSetString(0,n,OBJPROP_FONT,"Tahoma");
+      ObjectSetInteger(0,n,OBJPROP_CORNER,CORNER_LEFT_UPPER); ObjectSetInteger(0,n,OBJPROP_ANCHOR,ANCHOR_LEFT_UPPER);
+      ObjectSetInteger(0,n,OBJPROP_HIDDEN,true); ObjectSetInteger(0,n,OBJPROP_SELECTABLE,false);
+      ObjectSetInteger(0,n,OBJPROP_BACK,false);
+   }
+   ObjectSetInteger(0,n,OBJPROP_XDISTANCE,x); ObjectSetInteger(0,n,OBJPROP_YDISTANCE,y);
+   ObjectSetString(0,n,OBJPROP_FONT,font); ObjectSetInteger(0,n,OBJPROP_FONTSIZE,size);
+   ObjectSetInteger(0,n,OBJPROP_COLOR,c); ObjectSetString(0,n,OBJPROP_TEXT,txt);
+}
+void PBox(const string key,int x,int y,int w,int h,color bg,color border)
+{
+   string n=g_prefix+"P_"+key;
+   if(ObjectFind(0,n)<0)
+   {
+      ObjectCreate(0,n,OBJ_RECTANGLE_LABEL,0,0,0);
+      ObjectSetInteger(0,n,OBJPROP_CORNER,CORNER_LEFT_UPPER); ObjectSetInteger(0,n,OBJPROP_BORDER_TYPE,BORDER_FLAT);
       ObjectSetInteger(0,n,OBJPROP_HIDDEN,true); ObjectSetInteger(0,n,OBJPROP_SELECTABLE,false);
    }
-   ObjectSetInteger(0,n,OBJPROP_YDISTANCE,y); ObjectSetInteger(0,n,OBJPROP_COLOR,c);
-   ObjectSetInteger(0,n,OBJPROP_FONTSIZE,size); ObjectSetString(0,n,OBJPROP_TEXT,label);
+   ObjectSetInteger(0,n,OBJPROP_XDISTANCE,x); ObjectSetInteger(0,n,OBJPROP_YDISTANCE,y);
+   ObjectSetInteger(0,n,OBJPROP_XSIZE,w); ObjectSetInteger(0,n,OBJPROP_YSIZE,h);
+   ObjectSetInteger(0,n,OBJPROP_BGCOLOR,bg); ObjectSetInteger(0,n,OBJPROP_COLOR,border);
 }
+string Sgn(double v){ int r=(int)MathRound(v); return (r>0?"+":"")+IntegerToString(r); }
+void DrawPanel()
+{
+   const int X=12, Y=24, W=250, LX=X+12, VX=X+112, RH=19;
+   const color BG=C'22,24,30', LINE=C'55,60,70', LBL=C'150,155,165', TXT=clrWhite;
+   PBox("BG",X,Y,W,12+RH*11,BG,LINE);
+   // titulo: nome + simbolo + tempo grafico
+   PLabel("T1",LX,Y+8,"%(PANEL)s",TXT,11,"Tahoma Bold");
+   PLabel("T2",X+W-80,Y+11,_Symbol+"  "+StringSubstr(EnumToString(_Period),7),LBL,8);
+   PBox("SEP0",X+8,Y+8+RH+6,W-16,1,LINE,LINE);
+   int y=Y+12+RH+4;
+   // tendencia H4 (EMA50 x EMA200; diferenca < 0,2% = lateral)
+   int s4=ClosedShift(PERIOD_H4,TimeCurrent()+1); double a=Buf(hE50,0,s4), b=Buf(hE200,0,s4);
+   string tt="—"; color tc=LBL;
+   if(a!=EMPTY_VALUE && b!=EMPTY_VALUE && b>0)
+   { if(MathAbs(a-b)/b<0.002){ tt="LATERAL"; tc=clrGold; } else if(a>b){ tt="ALTA"; tc=clrLime; } else { tt="BAIXA"; tc=clrRed; } }
+   PLabel("L1",LX,y,"Tendência",LBL); PLabel("V1",VX,y,tt,tc); y+=RH;
+   string st="—"; color sc=LBL;
+   if(g_lastDir!=0){ st=(g_lastDir==1?"COMPRA  ":"VENDA  ")+TimeToString(g_lastSigT,TIME_MINUTES); sc=(g_lastDir==1?clrLime:clrRed); }
+   PLabel("L2",LX,y,"Sinal",LBL); PLabel("V2",VX,y,st,sc); y+=RH;
+   bool op=(g_dir!=0);
+   PLabel("L3",LX,y,"Entrada",LBL); PLabel("V3",VX,y,op?DoubleToString(g_en,_Digits):"—",TXT); y+=RH;
+   PLabel("L4",LX,y,"Stop",LBL);    PLabel("V4",VX,y,op?DoubleToString(g_sl,_Digits):"—",clrRed); y+=RH;
+   PLabel("L5",LX,y,"Alvo",LBL);    PLabel("V5",VX,y,(op&&g_tpLive)?DoubleToString(g_tp,_Digits):(op?"stop móvel":"—"),clrLime); y+=RH;
+   string ag="sem posição"; color ac=LBL;
+   if(op){ double px=(g_dir==1?SymbolInfoDouble(_Symbol,SYMBOL_BID):SymbolInfoDouble(_Symbol,SYMBOL_ASK));
+           double p=g_dir*(px-g_en)/_Point; ag=Sgn(p)+" pts"; ac=(p>=0?clrLime:clrRed); }
+   PLabel("L6",LX,y,"Agora",LBL); PLabel("V6",VX,y,ag,ac); y+=RH;
+   PBox("SEP1",X+8,y+2,W-16,1,LINE,LINE); y+=8;
+   PLabel("L7",LX,y,"Pontos",LBL); PLabel("V7",VX,y,Sgn(g_net)+" pts",(g_net>=0?clrLime:clrRed)); y+=RH;
+   int tot=g_green+g_red+g_neutral;
+   string pf=(g_gl>0?DoubleToString(g_gp/g_gl,2):"—")+"  |  "+(tot>0?IntegerToString((int)MathRound(100.0*g_green/tot))+"%":"—");
+   PLabel("L8",LX,y,"PF / acerto",LBL); PLabel("V8",VX,y,pf,TXT); y+=RH;
+   int rem=(int)(iTime(_Symbol,_Period,0)+PeriodSeconds()-TimeCurrent()); if(rem<0) rem=0;
+   string cd=(rem>=3600?StringFormat("%d:%02d:%02d",rem/3600,(rem%3600)/60,rem%60):StringFormat("%02d:%02d",rem/60,rem%60));
+   PLabel("L9",LX,y,"Candle fecha",LBL); PLabel("V9",VX,y,cd,TXT);
+}
+void OnTimer(){ if(InpPanel){ DrawPanel(); ChartRedraw(0); } }
 
 //--- Simulacao: entrada na abertura da vela seguinte ao sinal; SL fixo; no 1o alvo o stop vai
 //--- para a entrada e passa a seguir o preco a InpTrailPts. Vela que toca stop e alvo = stop (conservador).
@@ -136,7 +194,7 @@ void Simulate(const int total,const datetime &time[],const double &open[],const 
               const double &low[],const double &close[])
 {
    ObjectsDeleteAll(0,g_prefix+"R_"); ObjectsDeleteAll(0,g_prefix+"L_");
-   g_green=g_red=g_neutral=g_open=0; g_net=0;
+   g_green=g_red=g_neutral=g_open=0; g_net=0; g_gp=0; g_gl=0; g_dir=0;
    int i=MathMax(1,total-InpHistBars);
    while(i<total-1)
    {
@@ -157,28 +215,31 @@ void Simulate(const int total,const datetime &time[],const double &open[],const 
       string id=IntegerToString((long)time[i]);
       if(closed)
       {
-         double pts=res/_Point-InpCustoPts; g_net+=pts; int r=(int)MathRound(pts);
+         double pts=res/_Point-InpCustoPts; g_net+=pts; if(pts>0) g_gp+=pts; else g_gl-=pts; int r=(int)MathRound(pts);
          if(r>0) g_green++; else if(r<0) g_red++; else g_neutral++;
          if(InpShowResult)
          {
             double off=(high[i]-low[i])+_Point*150;
             double y = d==1 ? low[i]-off : high[i]+off;
-            Txt("R_"+id,time[i],y,(r>0?"+":(r<0?"x ":""))+IntegerToString(r)+" pts",(r>0?clrLimeGreen:(r<0?clrTomato:clrSilver)));
+            Txt("R_"+id,time[i],y,(r>0?"+":"")+IntegerToString(r)+" pts",(r>0?clrLimeGreen:(r<0?clrRed:clrSilver)));
          }
          i=j+1;
       }
       else
       {
-         g_open=1;
+         g_open=1; g_dir=d; g_en=en; g_sl=sl; g_tp=tp1; g_tpLive=!hit;
          if(InpShowLevels)
          {
             datetime end=time[total-1]+PeriodSeconds()*6;
-            Lvl("L_ENT",time[e],end,en,clrDodgerBlue,STYLE_DOT);
-            Lvl("L_SL",time[e],end,sl,clrTomato,STYLE_DASH);
-            Txt("L_TENT",end,en,"ENT "+DoubleToString(en,_Digits),clrDodgerBlue);
-            Txt("L_TSL",end,sl,(hit?"STOP MÓVEL ":"SL ")+DoubleToString(sl,_Digits),clrTomato);
-            if(!hit){ Lvl("L_TP1",time[e],end,tp1,clrLimeGreen,STYLE_DASH);
-                      Txt("L_TTP1",end,tp1,"ALVO 1 "+DoubleToString(tp1,_Digits),clrLimeGreen); }
+            int slp=(int)MathRound(d*(sl-en)/_Point), tpp=(int)MathRound(d*(tp1-en)/_Point);
+            Lvl("L_ENT",time[e],end,en,clrSilver,STYLE_DOT);
+            Lvl("L_SL",time[e],end,sl,clrRed,STYLE_SOLID);
+            Txt("L_TENT",time[e],en,(d==1?"COMPRA ":"VENDA ")+DoubleToString(en,_Digits),clrSilver);
+            Txt("L_TSL",end,sl,(hit?"STOP MÓVEL ":"SL ")+DoubleToString(sl,_Digits)+"  "+(slp>0?"+":"")+IntegerToString(slp),clrRed);
+            if(!hit){ Lvl("L_TP1",time[e],end,tp1,clrLime,STYLE_SOLID);
+                      Txt("L_TTP1",end,tp1,"ALVO "+DoubleToString(tp1,_Digits)+"  +"+IntegerToString(tpp),clrLime); }
+            double off=(high[i]-low[i])+_Point*250;
+            Txt("L_ABERTO",time[i],(d==1?low[i]-off:high[i]+off),"aberto",clrSilver);
          }
          break;
       }
@@ -207,6 +268,7 @@ int OnCalculate(const int total,const int prev,const datetime &time[],const doub
       if(i>=total-1) continue;                         // so vela fechada
       int d=Signal(i,time,open,high,low,close);
       double off=(high[i]-low[i])*0.3+_Point*50;
+      if(d!=0){ g_lastDir=d; g_lastSigT=time[i]+PeriodSeconds(); }
       if(d==1)  BBuy[i]=low[i]-off;
       if(d==-1) BSell[i]=high[i]+off;
       if(d!=0 && i==total-2 && prev>0 && time[i]!=g_lastAlert)
@@ -219,22 +281,13 @@ int OnCalculate(const int total,const int prev,const datetime &time[],const doub
       }
    }
    if(time[total-1]!=g_lastBar){ g_lastBar=time[total-1]; Simulate(total,time,open,high,low,close); }
-   if(InpPanel)
-   {
-      HUD("TITLE",15,"%(SHORT)s | M15",clrWhite,9);
-      HUD("GREEN",37,"GREEN: "+IntegerToString(g_green),clrLimeGreen,9);
-      HUD("RED",56,"RED: "+IntegerToString(g_red),clrTomato,9);
-      int net=(int)MathRound(g_net);
-      HUD("TOTAL",78,"TOTAL: "+(net>=0?"+":"")+IntegerToString(net)+" pts",(net>=0?clrLimeGreen:clrTomato),10);
-      HUD("OPS",100,"Fechadas: "+IntegerToString(g_green+g_red+g_neutral)+" | Aberta: "+IntegerToString(g_open),clrSilver,8);
-      HUD("NOTE",118,"Simulado | SL "+IntegerToString(InpSLPts)+" | Alvo "+(%(ALVOTXT)s)+" | Móvel "+(InpTrailPts>0?IntegerToString(InpTrailPts):"não"),clrSilver,7);
-   }
+   if(InpPanel) DrawPanel();
    ChartRedraw(0);
    return total;
 }
 '''
 
-S1 = dict(TITLE="NEXUS GOLD 1 - ROMPIMENTO 3TF (Bollinger M15+M30+H1, a favor do H4)   |",
+S1 = dict(PANEL="NG1 ROMPIMENTO 3TF", TITLE="NEXUS GOLD 1 - ROMPIMENTO 3TF (Bollinger M15+M30+H1, a favor do H4)   |",
   DESC="Rompimento nas bandas M15/M30/H1 a favor do H1 e do H4. SL 1100, alvo 1 1600, móvel 1100",
   SHORT="Nexus Gold 1 Rompimento 3TF", PFX="NG1", SL=1100, TP1=1600, TR=1100,
   INPUTS='''input group "=== Sinal ==="
@@ -259,7 +312,7 @@ int Signal(const int i,const datetime &time[],const double &open[],const double 
    return 0;
 }''')
 
-S2 = dict(TITLE="NEXUS GOLD 2 - CORRECAO NA BANDA (M15 a favor de H4 e H1)              |",
+S2 = dict(PANEL="NG2 CORREÇÃO", TITLE="NEXUS GOLD 2 - CORRECAO NA BANDA (M15 a favor de H4 e H1)              |",
   DESC="Correção na banda M15 (toque até 20%) a favor de H4 e H1 com candle forte. SL 1100, alvo 1 3000, móvel 1500",
   SHORT="Nexus Gold 2 Correcao", PFX="NG2", SL=1100, TP1=3000, TR=1500,
   INPUTS='''input group "=== Sinal ==="
@@ -282,7 +335,7 @@ int Signal(const int i,const datetime &time[],const double &open[],const double 
    return 0;
 }''')
 
-S3 = dict(TITLE="NEXUS GOLD 3 - MOMENTUM LONDRES -> NOVA YORK                         |",
+S3 = dict(PANEL="NG3 MOMENTUM", TITLE="NEXUS GOLD 3 - MOMENTUM LONDRES -> NOVA YORK                         |",
   DESC="De 08:45 a 16:45 UTC segue o movimento desde a abertura de Londres, com candle forte e H4. SL 1500, alvo 1 2200, móvel 1100",
   SHORT="Nexus Gold 3 Momentum Londres-NY", PFX="NG3", SL=1500, TP1=2200, TR=1100,
   INPUTS='''input group "=== Sinal ==="
@@ -319,7 +372,7 @@ int Signal(const int i,const datetime &time[],const double &open[],const double 
 }''')
 
 
-S4 = dict(TITLE="NEXUS GOLD 4 - BUSCA H1 (M15+M30 na banda, H1 ainda nao, a favor do H4)   |",
+S4 = dict(PANEL="NG4 BUSCA H1", TITLE="NEXUS GOLD 4 - BUSCA H1 (M15+M30 na banda, H1 ainda nao, a favor do H4)   |",
   DESC="M15 e M30 tocam a banda, H1 ainda longe (>=1100 pts), H4 a favor: entra buscando a banda do H1. SL 1300",
   SHORT="Nexus Gold 4 Busca H1", PFX="NG4", SL=1300, TP1=1100, TR=0, ALVOTXT='"banda H1"',
   INPUTS='''input group "=== Sinal ==="
@@ -344,7 +397,7 @@ int Signal(const int i,const datetime &time[],const double &open[],const double 
    return 0;
 }''')
 
-S5 = dict(TITLE="NEXUS GOLD 5 - BOS ESTRUTURA (quebra a favor da estrutura, swing 10)      |",
+S5 = dict(PANEL="NG5 BOS", TITLE="NEXUS GOLD 5 - BOS ESTRUTURA (quebra a favor da estrutura, swing 10)      |",
   DESC="Quebra de estrutura (BOS) a favor da tendência de topos/fundos, volatilidade alta e RSI. SL 1500, alvo 1 6000, móvel 1500",
   SHORT="Nexus Gold 5 BOS Estrutura", PFX="NG5", SL=1500, TP1=6000, TR=1500,
   INPUTS='''input group "=== Sinal ==="
@@ -386,10 +439,11 @@ int Signal(const int i,const datetime &time[],const double &open[],const double 
 import os
 import sys
 OUT='v1.00' if len(sys.argv)<2 else sys.argv[1]
-JOB=[('Nexus_Gold_1_Rompimento_3TF.mq5',S1),('Nexus_Gold_2_Correcao_Banda.mq5',S2),('Nexus_Gold_3_Momentum_Londres_NY.mq5',S3)] if OUT=='v1.00' else [('Nexus_Gold_4_Busca_H1.mq5',S4),('Nexus_Gold_5_BOS_Estrutura.mq5',S5)]
+ALL=[('Nexus_Gold_1_Rompimento_3TF.mq5',S1),('Nexus_Gold_2_Correcao_Banda.mq5',S2),('Nexus_Gold_3_Momentum_Londres_NY.mq5',S3),('Nexus_Gold_4_Busca_H1.mq5',S4),('Nexus_Gold_5_BOS_Estrutura.mq5',S5)]
+JOB=ALL[:3] if OUT=='v1.00' else (ALL[3:] if OUT=='novos_v1.00' else ALL)
 os.makedirs(OUT,exist_ok=True)
 for f,s in JOB:
     head=COMMON_HEAD%s
-    tail=COMMON_TAIL.replace('%(SHORT)s',s['SHORT']).replace('%(ALVOTXT)s',s.get('ALVOTXT','IntegerToString(InpTP1Pts)')).replace('%%','%')
-    open(os.path.join(OUT,f),'w',encoding='utf-8').write(head+s['SIGNAL']+'\n'+tail)
+    tail=COMMON_TAIL.replace('%(PANEL)s',s['PANEL']).replace('%(SHORT)s',s['SHORT']).replace('%(ALVOTXT)s',s.get('ALVOTXT','IntegerToString(InpTP1Pts)')).replace('%%','%')
+    open(os.path.join(OUT,f),'w',encoding='utf-8-sig' if OUT=='v1.10' else 'utf-8').write(head+s['SIGNAL']+'\n'+tail)
     print('ok',f)

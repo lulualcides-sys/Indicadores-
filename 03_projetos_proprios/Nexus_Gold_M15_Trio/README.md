@@ -46,3 +46,8 @@ Treino 2020–22, validação 2023, teste intocado 2024–26.
 | 4 Busca H1 (método do usuário) | M15+M30 tocam a banda, H1 ainda não e está a ≥1100 pts, H4 a favor | SL 1300, alvo = banda do H1 no sinal, sem móvel | ~7 op/mês, PF 1,07 (20–22) / 1,15 (2023) / 1,23 (24–26), ~+9 USD/mês |
 | 5 BOS Estrutura | fecha acima do último topo confirmado (swing 10) com topos e fundos subindo; ATR acima da mediana; RSI > 50 (espelho p/ venda) | SL 1500, alvo1 6000 → móvel 1500 | ~6,7 op/mês; 2020–23 +1001, intocado 2024–26 +548 |
 O gerador `gerar.py` passou a aceitar alvo por sinal e "móvel 0 = sai no alvo"; os arquivos aprovados em `v1.00/` não foram alterados.
+
+## v1.10 — painel padrão e setas pequenas (todos os 5)
+Painel no estilo do NQ HULL21 (canto superior esquerdo, fundo escuro): Tendência (H4 EMA50×200: ALTA/BAIXA/LATERAL <0,2%), Sinal (direção + hora), Entrada, Stop, Alvo, Agora (pts flutuantes), Pontos (total), PF / acerto, Candle fecha (contagem regressiva, atualiza a cada segundo).
+Setas pequenas (largura 1, verde/vermelha), resultado "+X pts"/"-X pts" em cada seta, "aberto" na operação em curso, linhas COMPRA/VENDA, SL com pontos e ALVO com pontos.
+Arquivos em UTF-8 com BOM (acentos corretos no MetaEditor). `v1.00/` e `novos_v1.00/` mantidos sem alteração.
