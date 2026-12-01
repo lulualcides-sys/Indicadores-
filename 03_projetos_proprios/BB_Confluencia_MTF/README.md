@@ -39,3 +39,6 @@ Robustez = % das 54 saídas positivas no treino E no teste. Aprovadas (>60%):
 | Momentum Londres→NY (12:45 UTC) | 63% | SL 1500, sem TP, trail 2200/1100 | +1022 | 199 | 7/7 |
 Correlação diária entre elas: 0,13–0,28. Carteira (0,01 cada): +4879, queda 505, 59% dos meses positivos.
 Com stop em ATR, a "correção" perdia; em pontos fixos passa — sensível à forma de saída. Viés de seleção presente (2106 testes).
+
+## rev10 — filtros de sessão/volatilidade/dia da semana (filt.py)
+Nenhum filtro que melhorou o treino melhorou também o teste de forma consistente (ex.: correção 'sem segunda' PF treino 1,32 → teste 1,14 < sem filtro 1,19; momentum 'vol. baixa' 1,48 → 1,02). Filtros rejeitados: seriam overfitting.

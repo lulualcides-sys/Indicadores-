@@ -1,0 +1,30 @@
+
+== 1_Rompimento_3TF (SL1100 TP3300)
+  sem filtro                       op  2412 | treino   +704 PF 1.11 | teste  +1570 PF 1.15
+  Londres+NY 07-17 UTC             op  1624 | treino   +720 PF 1.16 | teste   +768 PF 1.12
+  NY 12-20 UTC                     op  1633 | treino   +686 PF 1.14 | teste  +1097 PF 1.19
+  Asia 00-07                       op   841 | treino   +160 PF 1.07 | teste   +700 PF 1.20
+  volatilidade alta (ATR>mediana)  op  2054 | treino   +285 PF 1.05 | teste  +1330 PF 1.16
+  volatilidade baixa               op  1010 | treino   +371 PF 1.14 | teste   +592 PF 1.16
+  sem segunda                      op  2079 | treino   +472 PF 1.08 | teste  +1430 PF 1.17
+  sem sexta                        op  2023 | treino   +288 PF 1.05 | teste  +1050 PF 1.12
+  ter-qui                          op  1589 | treino    -52 PF 0.99 | teste   +896 PF 1.13
+
+== 2_Correcao_BB_tendencia_H4 (SL1100, trail 3000/1500)
+  sem filtro                       op  1264 | treino   +592 PF 1.19 | teste   +991 PF 1.19
+  Londres+NY 07-17 UTC             op   808 | treino   +393 PF 1.17 | teste   +687 PF 1.25
+  NY 12-20 UTC                     op   621 | treino    +89 PF 1.05 | teste   +228 PF 1.09
+  Asia 00-07                       op   591 | treino   +325 PF 1.20 | teste   +349 PF 1.16
+  volatilidade alta (ATR>mediana)  op   768 | treino   +222 PF 1.11 | teste   +529 PF 1.17
+  volatilidade baixa               op   764 | treino   +405 PF 1.19 | teste   +847 PF 1.34
+  sem segunda                      op  1057 | treino   +845 PF 1.32 | teste   +607 PF 1.14
+  sem sexta                        op  1076 | treino   +341 PF 1.12 | teste   +782 PF 1.18
+  ter-qui                          op   818 | treino   +617 PF 1.30 | teste   +319 PF 1.10
+
+== 3_Momentum_Londres_NY (SL1500, trail 2200/1100)
+  sem filtro                       op   708 | treino   +349 PF 1.16 | teste   +673 PF 1.27
+  volatilidade alta (ATR>mediana)  op   456 | treino   -218 PF 0.88 | teste   +703 PF 1.51
+  volatilidade baixa               op   279 | treino   +322 PF 1.48 | teste    +17 PF 1.02
+  sem segunda                      op   587 | treino   +213 PF 1.12 | teste   +469 PF 1.23
+  sem sexta                        op   591 | treino   +151 PF 1.08 | teste   +255 PF 1.12
+  ter-qui                          op   453 | treino   +156 PF 1.11 | teste    +53 PF 1.03
