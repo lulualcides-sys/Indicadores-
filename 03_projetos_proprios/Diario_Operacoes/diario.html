@@ -85,7 +85,7 @@ td.num,th.num{text-align:right}
         </label>
         <label for="lote">Lote<input id="lote" type="number" step="0.01" min="0.01" value="0.01" class="num"></label>
         <label for="estr">Estratégia
-          <select id="estr"><option value="NQ Hull21 M20">NQ Hull21 (M20, PC)</option><option value="Bollinger 3 tempos">Bollinger 3 tempos (celular)</option><option value="Outra">Outra</option></select>
+          <select id="estr"><option value="NQ Hull21 M20">NQ Hull21 (M20, PC)</option><option value="Bollinger 3 tempos">Bollinger 3 tempos (celular)</option><option value="Robô (automático)">Robô (automático)</option><option value="Outra">Outra</option></select>
         </label>
       </div>
       <div class="row">
@@ -158,7 +158,7 @@ function render(){
   for(const [l,v,c] of items){const d=el('div','kpi');const b=el('b',c,v);d.append(b,el('span',null,l));k.append(d)}
 
   const tb=$('tb');tb.replaceChildren();
-  const conds=[['Todas',()=>true],['Estratégia: Hull21 M20',r=>r.estrategia==='NQ Hull21 M20'],['Estratégia: Bollinger 3 tempos',r=>r.estrategia==='Bollinger 3 tempos'],['Estratégia: não informada',r=>!r.estrategia],['H4 a favor',r=>r.h4==='favor'],['H4 contra',r=>r.h4==='contra'],
+  const conds=[['Todas',()=>true],['Estratégia: Hull21 M20',r=>r.estrategia==='NQ Hull21 M20'],['Estratégia: Bollinger 3 tempos',r=>r.estrategia==='Bollinger 3 tempos'],['Estratégia: Robô (automático)',r=>r.estrategia==='Robô (automático)'],['Estratégia: não informada',r=>!r.estrategia],['H4 a favor',r=>r.h4==='favor'],['H4 contra',r=>r.h4==='contra'],
     ['H1 a ≥ 1100 pts',r=>r.distH1!=null&&r.distH1>=1100],['H1 a < 1100 pts',r=>r.distH1!=null&&r.distH1<1100],
     ['H4 a favor e H1 a ≥ 1100',r=>r.h4==='favor'&&r.distH1!=null&&r.distH1>=1100],
     ['M15 e M30 na banda, H1 não',r=>r.m15&&r.m30&&!r.h1],['H1 já tinha tocado',r=>r.h1],
