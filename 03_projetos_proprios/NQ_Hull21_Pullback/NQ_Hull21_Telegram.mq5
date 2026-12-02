@@ -13,7 +13,7 @@ input string InpToken   = "";   // Token do bot (do @BotFather) - nao compartilh
 input string InpChatId  = "";   // Seu chat id (do @userinfobot)
 input bool   InpTeste   = true; // Enviar mensagem de teste ao ligar
 input group "=== Indicador ==="
-input string InpIndicador = "Pullback_M20_hull"; // Nome do arquivo do indicador (sem .mq5), na pasta Indicators
+input string InpIndicador = "Principal\\Pullback_M20_hull"; // Caminho do indicador dentro de MQL5\Indicators (pasta\nome, sem .mq5)
 input bool   InpPushMT5   = false; // Tambem enviar push para o app MT5 do celular
 
 int      hInd = INVALID_HANDLE;
