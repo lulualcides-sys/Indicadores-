@@ -68,6 +68,7 @@ void OnTick()
 {
    datetime t0 = iTime(_Symbol, _Period, 0);
    if(t0 == gLastBar) return;                 // so uma vez por candle novo
+   if(BarsCalculated(hInd) < Bars(_Symbol, _Period)) return;   // espera o indicador terminar o candle novo
    gLastBar = t0;
    // buffers do indicador: 0 Hull, 3 seta compra, 4 seta venda, 5 ATR. Vela 1 = ultima fechada.
    double buy[1], sell[1], hull[1], atr[1];
