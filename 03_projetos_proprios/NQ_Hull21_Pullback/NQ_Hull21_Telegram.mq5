@@ -5,10 +5,13 @@
 //| Motivo de ser EA: o MT5 nao permite WebRequest em indicadores.   |
 //+------------------------------------------------------------------+
 #property copyright "Nexus - ponte Telegram (sem ordens)"
-#property version   "1.11"
+#property version   "1.20"
 #property description "Envia os sinais do NQ Hull21 para o Telegram. Nao abre, fecha ou altera ordens."
 
-input group "=== Telegram ==="
+input group "=== Modo de envio ==="
+input bool   InpModoArquivo = true;  // Gravar sinais em arquivo para o script Python enviar (recomendado neste PC)
+input bool   InpEnvioDireto = false; // Tentar enviar direto do MT5 (deu erro 1009 neste PC)
+input group "=== Telegram (so para envio direto) ==="
 input string InpToken   = "";   // Token do bot (do @BotFather) - nao compartilhe
 input string InpChatId  = "";   // Seu chat id (do @userinfobot)
 input bool   InpTeste   = true; // Enviar mensagem de teste ao ligar
@@ -32,6 +35,23 @@ string UrlEncode(const string s)
       else out += StringFormat("%%%02X", c);
    }
    return out;
+}
+
+//--- grava a mensagem em Common\Files\nexus_sinais.txt (uma mensagem por bloco, separada por linha "---")
+bool WriteSignalFile(const string text)
+{
+   int h = FileOpen("nexus_sinais.txt", FILE_READ | FILE_WRITE | FILE_TXT | FILE_COMMON | FILE_SHARE_READ | FILE_ANSI);
+   if(h == INVALID_HANDLE) { Print("Arquivo de sinais: erro ", GetLastError()); return false; }
+   FileSeek(h, 0, SEEK_END);
+   FileWriteString(h, text + "\n---\n");
+   FileClose(h);
+   Print("Sinal gravado para o Telegram: ", TerminalInfoString(TERMINAL_COMMONDATA_PATH), "\\Files\\nexus_sinais.txt");
+   return true;
+}
+void Enviar(const string text)
+{
+   if(InpModoArquivo) WriteSignalFile(text);
+   if(InpEnvioDireto) SendTelegram(text);
 }
 
 bool SendTelegram(const string text)
@@ -73,7 +93,7 @@ int OnInit()
    if(hInd == INVALID_HANDLE) { Print("Nao achei o indicador '", InpIndicador, "' na pasta Indicators."); return INIT_FAILED; }
    gLastBar = iTime(_Symbol, _Period, 0);     // nao reenvia sinais antigos
    if(InpTeste)
-      SendTelegram("Nexus Hull21 conectado: " + _Symbol + " " + StringSubstr(EnumToString(_Period), 7) + ". Voce recebera os sinais aqui.");
+      Enviar("Nexus Hull21 conectado: " + _Symbol + " " + StringSubstr(EnumToString(_Period), 7) + ". Voce recebera os sinais aqui.");
    return INIT_SUCCEEDED;
 }
 
@@ -105,6 +125,6 @@ void OnTick()
                 "\nEntrada ~" + DoubleToString(entry, _Digits) +
                 "\nStop " + sl +
                 "\nHora " + TimeToString(t0, TIME_DATE | TIME_MINUTES);
-   SendTelegram(msg);
+   Enviar(msg);
    if(InpPushMT5) SendNotification(msg);
 }
