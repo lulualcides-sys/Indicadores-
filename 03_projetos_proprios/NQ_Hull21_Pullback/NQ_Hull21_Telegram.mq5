@@ -5,13 +5,14 @@
 //| Motivo de ser EA: o MT5 nao permite WebRequest em indicadores.   |
 //+------------------------------------------------------------------+
 #property copyright "Nexus - ponte Telegram (sem ordens)"
-#property version   "1.10"
+#property version   "1.11"
 #property description "Envia os sinais do NQ Hull21 para o Telegram. Nao abre, fecha ou altera ordens."
 
 input group "=== Telegram ==="
 input string InpToken   = "";   // Token do bot (do @BotFather) - nao compartilhe
 input string InpChatId  = "";   // Seu chat id (do @userinfobot)
 input bool   InpTeste   = true; // Enviar mensagem de teste ao ligar
+input bool   InpSemSSL  = false;// Teste: enviar por http (sem SSL). Libere tambem http://api.telegram.org no WebRequest
 input group "=== Indicador ==="
 input string InpIndicador = "Principal\\Pullback_M20_hull"; // Caminho do indicador dentro de MQL5\Indicators (pasta\nome, sem .mq5)
 input bool   InpPushMT5   = false; // Tambem enviar push para o app MT5 do celular
@@ -39,7 +40,7 @@ bool SendTelegram(const string text)
    string tok = InpToken, cid = InpChatId;
    StringTrimLeft(tok); StringTrimRight(tok); StringTrimLeft(cid); StringTrimRight(cid);   // remove espacos colados sem querer
    // GET simples (sem corpo): funciona na maioria das instalacoes do MT5
-   string url = "https://api.telegram.org/bot" + tok + "/sendMessage?chat_id=" + UrlEncode(cid) + "&text=" + UrlEncode(text);
+   string url = (InpSemSSL ? "http" : "https") + "://api.telegram.org/bot" + tok + "/sendMessage?chat_id=" + UrlEncode(cid) + "&text=" + UrlEncode(text);
    char data[], result[]; string headers;
    ArrayResize(data, 0);
    ResetLastError();
