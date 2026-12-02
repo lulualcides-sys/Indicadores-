@@ -10,7 +10,29 @@ Como usar:
         CHAT_ID=seu_chat_id
   2) Rode:  python nexus_telegram_bridge.py   (deixe a janela aberta)
 """
-import os, time, json, urllib.request, urllib.parse
+import os, time, json, ssl, socket, urllib.request, urllib.parse
+try:
+    import truststore            # usa os certificados do Windows (os mesmos do navegador)
+    truststore.inject_into_ssl()
+    USANDO_WINDOWS_CERTS = True
+except Exception:
+    USANDO_WINDOWS_CERTS = False
+
+def quem_intercepta():
+    """Mostra quem assinou o certificado recebido para api.telegram.org (diagnostico, nao envia nada)."""
+    try:
+        ctx = ssl.create_default_context(); ctx.check_hostname = False; ctx.verify_mode = ssl.CERT_NONE
+        with socket.create_connection(("api.telegram.org", 443), timeout=10) as sock:
+            with ctx.wrap_socket(sock, server_hostname="api.telegram.org") as ss:
+                der = ss.getpeercert(binary_form=True)
+        import tempfile
+        pem = ssl.DER_cert_to_PEM_cert(der)
+        f = tempfile.NamedTemporaryFile("w", suffix=".pem", delete=False); f.write(pem); f.close()
+        info = ssl._ssl._test_decode_cert(f.name); os.unlink(f.name)
+        emissor = ", ".join("=".join(x) for t in info.get("issuer", ()) for x in t)
+        return emissor
+    except Exception as e:
+        return "nao consegui ler (%s)" % e
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 CFG = os.path.join(BASE, "telegram_config.txt")
@@ -39,9 +61,16 @@ def enviar(token, chat, texto):
 
 def main():
     token, chat = ler_config()
+    print("Certificados do Windows (truststore):", "SIM" if USANDO_WINDOWS_CERTS else "NAO - rode: python -m pip install truststore")
     pos = int(open(POS).read()) if os.path.exists(POS) else (os.path.getsize(SINAIS) if os.path.exists(SINAIS) else 0)
     print("Ponte Nexus -> Telegram rodando. Lendo:", SINAIS)
-    enviar(token, chat, "Ponte Nexus -> Telegram ligada no PC.")
+    try:
+        enviar(token, chat, "Ponte Nexus -> Telegram ligada no PC.")
+    except Exception as e:
+        print("\nFALHOU ao conectar no Telegram:", e)
+        print("Certificado recebido foi emitido por:", quem_intercepta())
+        print("O Telegram usa emissor 'Go Daddy'. Se aparecer outro nome, e esse programa que esta interceptando o HTTPS.")
+        input("\nAperte Enter para sair."); return
     while True:
         try:
             if os.path.exists(SINAIS):
