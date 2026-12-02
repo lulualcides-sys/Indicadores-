@@ -19,7 +19,12 @@ SINAIS = os.path.join(os.environ.get("APPDATA", ""), "MetaQuotes", "Terminal", "
 
 def ler_config():
     cfg = {}
-    with open(CFG, encoding="utf-8") as f:
+    caminho = CFG
+    for alt in (CFG, CFG + ".txt", os.path.join(BASE, "telegram_config")):   # Windows costuma criar .txt.txt
+        if os.path.exists(alt): caminho = alt; break
+    else:
+        raise SystemExit("Nao achei telegram_config.txt na pasta " + BASE + ". Crie o arquivo com TOKEN= e CHAT_ID=.")
+    with open(caminho, encoding="utf-8-sig") as f:
         for linha in f:
             if "=" in linha:
                 k, v = linha.split("=", 1)
