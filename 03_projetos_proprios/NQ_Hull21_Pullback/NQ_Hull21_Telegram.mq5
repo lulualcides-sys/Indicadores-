@@ -5,7 +5,7 @@
 //| Motivo de ser EA: o MT5 nao permite WebRequest em indicadores.   |
 //+------------------------------------------------------------------+
 #property copyright "Nexus - ponte Telegram (sem ordens)"
-#property version   "1.00"
+#property version   "1.10"
 #property description "Envia os sinais do NQ Hull21 para o Telegram. Nao abre, fecha ou altera ordens."
 
 input group "=== Telegram ==="
@@ -36,19 +36,33 @@ string UrlEncode(const string s)
 bool SendTelegram(const string text)
 {
    if(InpToken == "" || InpChatId == "") { Print("Telegram: preencha Token e Chat id."); return false; }
-   string url = "https://api.telegram.org/bot" + InpToken + "/sendMessage";
-   string body = "chat_id=" + UrlEncode(InpChatId) + "&text=" + UrlEncode(text);
+   string tok = InpToken, cid = InpChatId;
+   StringTrimLeft(tok); StringTrimRight(tok); StringTrimLeft(cid); StringTrimRight(cid);   // remove espacos colados sem querer
+   // GET simples (sem corpo): funciona na maioria das instalacoes do MT5
+   string url = "https://api.telegram.org/bot" + tok + "/sendMessage?chat_id=" + UrlEncode(cid) + "&text=" + UrlEncode(text);
    char data[], result[]; string headers;
-   StringToCharArray(body, data, 0, StringLen(body));   // sem o zero final
+   ArrayResize(data, 0);
    ResetLastError();
-   int code = WebRequest("POST", url, "Content-Type: application/x-www-form-urlencoded\r\n", 5000, data, result, headers);
+   int code = WebRequest("GET", url, "", 10000, data, result, headers);
    if(code == -1)
    {
-      Print("Telegram: WebRequest falhou, erro ", GetLastError(),
-            ". Libere https://api.telegram.org em Ferramentas > Opcoes > Expert Advisors > Permitir WebRequest.");
+      int e = GetLastError();
+      Print("Telegram: WebRequest falhou, erro ", e,
+            (e == 4014 ? " - URL nao liberada: Ferramentas > Opcoes > Expert Advisors > Permitir WebRequest > https://api.telegram.org" : ""));
       return false;
    }
-   if(code != 200) { Print("Telegram: resposta ", code, " ", CharArrayToString(result)); return false; }
+   string resp = CharArrayToString(result, 0, WHOLE_ARRAY, CP_UTF8);
+   if(code != 200)
+   {
+      string dica = "";
+      if(code == 401 || code == 404) dica = " - token errado ou revogado (copie o token novo do @BotFather)";
+      else if(code == 400) dica = " - chat id errado, ou voce ainda nao apertou INICIAR no seu bot";
+      else if(code == 403) dica = " - o bot foi bloqueado: abra o bot no Telegram e aperte INICIAR";
+      else if(code >= 1000) dica = " - erro de conexao do MT5 (internet/antivirus/firewall bloqueando o terminal)";
+      Print("Telegram: resposta ", code, dica, " | ", resp);
+      return false;
+   }
+   Print("Telegram: mensagem enviada.");
    return true;
 }
 
