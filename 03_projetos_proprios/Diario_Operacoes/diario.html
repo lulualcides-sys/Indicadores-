@@ -84,6 +84,9 @@ td.num,th.num{text-align:right}
           </div>
         </label>
         <label for="lote">Lote<input id="lote" type="number" step="0.01" min="0.01" value="0.01" class="num"></label>
+        <label for="estr">Estratégia
+          <select id="estr"><option value="NQ Hull21 M20">NQ Hull21 (M20, PC)</option><option value="Bollinger 3 tempos">Bollinger 3 tempos (celular)</option><option value="Outra">Outra</option></select>
+        </label>
       </div>
       <div class="row">
         <label for="ent">Preço de entrada<input id="ent" type="number" step="0.01" inputmode="decimal" class="num" placeholder="3610,18"></label>
@@ -155,7 +158,7 @@ function render(){
   for(const [l,v,c] of items){const d=el('div','kpi');const b=el('b',c,v);d.append(b,el('span',null,l));k.append(d)}
 
   const tb=$('tb');tb.replaceChildren();
-  const conds=[['Todas',()=>true],['H4 a favor',r=>r.h4==='favor'],['H4 contra',r=>r.h4==='contra'],
+  const conds=[['Todas',()=>true],['Estratégia: Hull21 M20',r=>r.estrategia==='NQ Hull21 M20'],['Estratégia: Bollinger 3 tempos',r=>r.estrategia==='Bollinger 3 tempos'],['Estratégia: não informada',r=>!r.estrategia],['H4 a favor',r=>r.h4==='favor'],['H4 contra',r=>r.h4==='contra'],
     ['H1 a ≥ 1100 pts',r=>r.distH1!=null&&r.distH1>=1100],['H1 a < 1100 pts',r=>r.distH1!=null&&r.distH1<1100],
     ['H4 a favor e H1 a ≥ 1100',r=>r.h4==='favor'&&r.distH1!=null&&r.distH1>=1100],
     ['M15 e M30 na banda, H1 não',r=>r.m15&&r.m30&&!r.h1],['H1 já tinha tocado',r=>r.h1],
@@ -174,6 +177,7 @@ function render(){
     top.append(left,res);c.append(top);
     const tags=el('div','tags');
     const t=(txt,ok)=>tags.append(el('span','tag'+(ok===true?' ok':ok===false?' no':''),txt));
+    if(r.estrategia)t(r.estrategia,null);
     t('M15 '+(r.m15?'✓':'—'),r.m15||null);t('M30 '+(r.m30?'✓':'—'),r.m30||null);t('H1 '+(r.h1?'tocou':'não tocou'));
     t('H4 '+({favor:'a favor',contra:'contra',nsei:'?'}[r.h4]||'?'),r.h4==='favor'?true:r.h4==='contra'?false:null);
     if(r.distH1!=null)t('dist. H1 '+r.distH1+' pts',r.distH1>=1100);
@@ -199,7 +203,7 @@ function render(){
 $('f').addEventListener('submit',async ev=>{
   ev.preventDefault();
   if(!col){$('st').textContent='Sem conexão com o armazenamento. Abra a página logado no claude.ai.';return}
-  const rec={data:$('dt').value,direcao:dir,lote:num('lote'),entrada:num('ent'),sl:num('sl'),tp:num('tp'),
+  const rec={estrategia:$('estr').value,data:$('dt').value,direcao:dir,lote:num('lote'),entrada:num('ent'),sl:num('sl'),tp:num('tp'),
     m15:$('b15').checked,m30:$('b30').checked,h1:$('b60').checked,distH1:num('dist'),h4:$('h4').value,
     saida:$('saida').value,resultado:num('res'),motivo:$('mot').value.trim(),criadoEm:Date.now()};
   if(rec.saida!=='aberta'&&rec.resultado==null){$('st').textContent='Informe o resultado em US$ ou marque "Ainda aberta".';return}
