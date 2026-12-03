@@ -9,7 +9,7 @@
 //| TESTE EM CONTA DEMO ANTES. Backtest com custo ~ empate.          |
 //+------------------------------------------------------------------+
 #property copyright "Nexus - robo Hull21"
-#property version   "1.00"
+#property version   "1.10"
 #include <Trade/Trade.mqh>
 
 enum ENUM_SAIDA { SAIDA_TRAIL=0, // Trava lucro + trailing (igual ao indicador)
@@ -18,6 +18,8 @@ enum ENUM_SAIDA { SAIDA_TRAIL=0, // Trava lucro + trailing (igual ao indicador)
 input group "=== Lote ==="
 input double InpLote          = 0.01;  // Lote fixo
 input long   InpMagic         = 21021; // Numero magico (identifica as ordens deste robo)
+input group "=== Entrada ==="
+input int    InpStopMinPts    = 500;   // Stop minimo em pontos: ignora sinais com stop menor (spread come o lucro). 0 = como o indicador
 input group "=== Saida ==="
 input ENUM_SAIDA InpSaida     = SAIDA_TRAIL; // Modo de saida
 input double InpTP_R          = 1.50;  // TP em R (modo TP unico)
@@ -175,6 +177,7 @@ void OnTick()
    double en = (s > 0 ? SymbolInfoDouble(_Symbol, SYMBOL_ASK) : SymbolInfoDouble(_Symbol, SYMBOL_BID));
    double risk = s * (en - sl);
    if(!(risk >= 0.12 * a && risk <= 3.0 * a)) return;
+   if(InpStopMinPts > 0 && risk < InpStopMinPts * _Point) return;   // v1.10: stop curto demais
    sl = NormalizeDouble(sl, _Digits);
    double tp = (InpSaida == SAIDA_TP ? NormalizeDouble(en + s * InpTP_R * risk, _Digits) : 0);
 
