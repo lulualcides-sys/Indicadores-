@@ -12,7 +12,7 @@
 //| Teste em conta DEMO antes. Lucro passado nao garante futuro.      |
 //+------------------------------------------------------------------+
 #property copyright "Nexus - robo NG1"
-#property version   "1.00"
+#property version   "1.10"
 #include <Trade/Trade.mqh>
 
 input group "=== Lote ==="
@@ -20,7 +20,7 @@ input double InpLote      = 0.01;  // Lote
 input long   InpMagic     = 31031; // Numero magico
 input group "=== Saida (pontos: 100 = 1,00 no preco) ==="
 input int    InpSLPts     = 1100;  // Stop loss
-input int    InpAlvo1Pts  = 1600;  // Alvo 1: ao atingir, stop vai para a entrada
+input int    InpAlvo1Pts  = 2200;  // Alvo 1: ao atingir, stop vai para a entrada (v1.10: 2200 testou melhor que 1600)
 input int    InpMovelPts  = 1100;  // Depois do alvo 1: stop movel a X pontos do topo/fundo
 input int    InpMaxVelas  = 192;   // Fecha apos N velas M15
 input group "=== Sinal ==="
