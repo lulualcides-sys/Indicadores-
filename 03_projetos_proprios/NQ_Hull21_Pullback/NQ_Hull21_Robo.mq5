@@ -5,7 +5,7 @@
 //| Entrada: candle FECHADO, ordem a mercado na abertura do proximo.  |
 //| Saida: trava 40% do lucro apos 1R + trailing 2 ATR apos 1.5R     |
 //|        (ou TP unico 1.5R), saida por tempo 5760 min.             |
-//| Protecoes: 1 posicao, lote fixo, perda maxima no dia, horario.   |
+//| Igual ao indicador: 1 posicao por vez. Limites extras desligados. |
 //| TESTE EM CONTA DEMO ANTES. Backtest com custo ~ empate.          |
 //+------------------------------------------------------------------+
 #property copyright "Nexus - robo Hull21"
@@ -15,14 +15,14 @@
 enum ENUM_SAIDA { SAIDA_TRAIL=0, // Trava lucro + trailing (igual ao indicador)
                   SAIDA_TP=1 };  // TP unico em R
 
-input group "=== Risco ==="
+input group "=== Lote e limites opcionais (0/false = desligado) ==="
 input double InpLote          = 0.01;  // Lote fixo
-input double InpPerdaDiaUSD   = 15.0;  // Perda maxima no dia (US$). Atingiu: fecha e para ate amanha
-input int    InpMaxTradesDia  = 4;     // Maximo de operacoes por dia
-input int    InpMaxSpreadPts  = 60;    // Nao entra se o spread for maior (pontos)
+input double InpPerdaDiaUSD   = 0;     // Perda maxima no dia (US$). 0 = desligado
+input int    InpMaxTradesDia  = 0;     // Maximo de operacoes por dia. 0 = sem limite
+input int    InpMaxSpreadPts  = 0;     // Nao entra se o spread for maior (pontos). 0 = desligado
 input long   InpMagic         = 21021; // Numero magico (identifica as ordens deste robo)
 input group "=== Horario (hora do SERVIDOR da corretora) ==="
-input bool   InpUsarHorario   = true;  // Operar so dentro do horario
+input bool   InpUsarHorario   = false; // Operar so dentro do horario
 input int    InpHoraIni       = 9;     // Hora inicial (inclusive)
 input int    InpHoraFim       = 21;    // Hora final (nao entra a partir desta hora)
 input group "=== Saida ==="
@@ -151,8 +151,7 @@ int OnInit()
    trade.SetDeviationInPoints(50);
    if(_Period != PERIOD_M20) Print("Aviso: regras feitas para M20. Grafico atual: ", EnumToString(_Period));
    gLastBar = iTime(_Symbol, _Period, 0);   // nao entra em sinal antigo ao ligar
-   Aviso("Hull21 ROBO ligado em " + _Symbol + " " + StringSubstr(EnumToString(_Period), 7) + " | lote " + DoubleToString(InpLote, 2) +
-         " | perda max dia US$ " + DoubleToString(InpPerdaDiaUSD, 2));
+   Aviso("Hull21 ROBO ligado em " + _Symbol + " " + StringSubstr(EnumToString(_Period), 7) + " | lote " + DoubleToString(InpLote, 2));
    return INIT_SUCCEEDED;
 }
 
@@ -163,7 +162,7 @@ void OnTick()
    double lucroDia; int entradasDia; ResultadoDia(lucroDia, entradasDia);
    ulong tk = 0; bool aberta = TemPosicao(tk);
    double flut = (aberta && PositionSelectByTicket(tk)) ? PositionGetDouble(POSITION_PROFIT) + PositionGetDouble(POSITION_SWAP) : 0;
-   if(!gParadoHoje && lucroDia + flut <= -InpPerdaDiaUSD)
+   if(InpPerdaDiaUSD > 0 && !gParadoHoje && lucroDia + flut <= -InpPerdaDiaUSD)
    {
       if(aberta) trade.PositionClose(tk);
       gParadoHoje = true;
@@ -179,11 +178,11 @@ void OnTick()
    int n = Serie(r, atr, ema, hull);
    if(n == 0) return;
    if(aberta) { Gerenciar(tk, r, atr, n); return; }   // 1 posicao por vez
-   if(gParadoHoje || entradasDia >= InpMaxTradesDia) return;
+   if(gParadoHoje || (InpMaxTradesDia > 0 && entradasDia >= InpMaxTradesDia)) return;
 
    if(InpUsarHorario)
    { MqlDateTime d; TimeToStruct(t0, d); if(d.hour < InpHoraIni || d.hour >= InpHoraFim) return; }
-   if(SymbolInfoInteger(_Symbol, SYMBOL_SPREAD) > InpMaxSpreadPts) return;
+   if(InpMaxSpreadPts > 0 && SymbolInfoInteger(_Symbol, SYMBOL_SPREAD) > InpMaxSpreadPts) return;
 
    // sinal na ultima vela FECHADA (k)
    int k = n - 2;
