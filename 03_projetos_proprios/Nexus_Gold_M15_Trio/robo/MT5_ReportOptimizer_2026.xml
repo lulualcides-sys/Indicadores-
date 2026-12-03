@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+xmlns:o="urn:schemas-microsoft-com:office:office"
+xmlns:x="urn:schemas-microsoft-com:office:excel"
+xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"
+xmlns:html="http://www.w3.org/TR/REC-html40">
+<DocumentProperties xmlns="urn:schemas-microsoft-com:office:office">
+<Title>NG1_Rompimento_3TF_Robo BTCXAU,M15 2026.01.01-2026.11.14</Title>
+<Author>MetaQuotes Ltd.</Author>
+<Revision>1</Revision>
+<Created>2026-12-03T0:17:54Z</Created>
+<Company>Copyright 2000-2026, MetaQuotes Ltd.</Company>
+<Version>500</Version>
+<Build>64</Build>
+<Server>FBS-Real</Server>
+<Deposit>3000 USD</Deposit>
+<Leverage>100</Leverage>
+<Condition>0</Condition>
+</DocumentProperties>
+<Styles>
+<Style ss:ID="ce0"><NumberFormat ss:Format="0"/></Style>
+<Style ss:ID="ce1"><NumberFormat ss:Format="0.0"/></Style>
+<Style ss:ID="ce2"><NumberFormat ss:Format="0.00"/></Style>
+<Style ss:ID="ce3"><NumberFormat ss:Format="0.000"/></Style>
+<Style ss:ID="ce4"><NumberFormat ss:Format="0.0000"/></Style>
+<Style ss:ID="ce5"><NumberFormat ss:Format="0.00000"/></Style>
+<Style ss:ID="ce6"><NumberFormat ss:Format="0.000000"/></Style>
+<Style ss:ID="ce7"><NumberFormat ss:Format="0.0000000"/></Style>
+<Style ss:ID="ce8"><NumberFormat ss:Format="0.00000000"/></Style>
+<Style ss:ID="ce11"><NumberFormat ss:Format="Fixed"/></Style>
+<Style ss:ID="ce12"><NumberFormat ss:Format="General Date"/></Style>
+<Style ss:ID="ce13"><NumberFormat ss:Format="0.00000"/></Style>
+</Styles>
+<Worksheet ss:Name="Tester Optimizator Results">
+<Table>
+<Row>
+<Cell><Data ss:Type="String">Symbol</Data></Cell>
+<Cell><Data ss:Type="String">Pass</Data></Cell>
+<Cell><Data ss:Type="String">Result</Data></Cell>
+<Cell><Data ss:Type="String">Profit</Data></Cell>
+<Cell><Data ss:Type="String">Expected Payoff</Data></Cell>
+<Cell><Data ss:Type="String">Profit Factor</Data></Cell>
+<Cell><Data ss:Type="String">Recovery Factor</Data></Cell>
+<Cell><Data ss:Type="String">Sharpe Ratio</Data></Cell>
+<Cell><Data ss:Type="String">Custom</Data></Cell>
+<Cell><Data ss:Type="String">Equity DD %</Data></Cell>
+<Cell><Data ss:Type="String">Trades</Data></Cell>
+</Row>
+<Row>
+<Cell><Data ss:Type="String">XAUUSD</Data></Cell>
+<Cell><Data ss:Type="Number">12</Data></Cell>
+<Cell ss:StyleID="ce2"><Data ss:Type="Number">2.02</Data></Cell>
+<Cell ss:StyleID="ce2"><Data ss:Type="Number">989.30</Data></Cell>
+<Cell ss:StyleID="ce13"><Data ss:Type="Number">2.023108</Data></Cell>
+<Cell ss:StyleID="ce13"><Data ss:Type="Number">1.335416</Data></Cell>
+<Cell ss:StyleID="ce13"><Data ss:Type="Number">6.165784</Data></Cell>
+<Cell ss:StyleID="ce13"><Data ss:Type="Number">7.773812</Data></Cell>
+<Cell><Data ss:Type="Number">0</Data></Cell>
+<Cell ss:StyleID="ce11"><Data ss:Type="Number">4.1744</Data></Cell>
+<Cell><Data ss:Type="Number">489</Data></Cell>
+</Row>
+<Row>
+<Cell><Data ss:Type="String">AMD</Data></Cell>
+<Cell><Data ss:Type="Number">1</Data></Cell>
+<Cell ss:StyleID="ce2"><Data ss:Type="Number">1.27</Data></Cell>
+<Cell ss:StyleID="ce2"><Data ss:Type="Number">63.47</Data></Cell>
+<Cell ss:StyleID="ce13"><Data ss:Type="Number">1.269400</Data></Cell>
+<Cell ss:StyleID="ce13"><Data ss:Type="Number">1.216002</Data></Cell>
+<Cell ss:StyleID="ce13"><Data ss:Type="Number">0.652715</Data></Cell>
+<Cell ss:StyleID="ce13"><Data ss:Type="Number">2.084925</Data></Cell>
+<Cell><Data ss:Type="Number">0</Data></Cell>
+<Cell ss:StyleID="ce11"><Data ss:Type="Number">3.1333</Data></Cell>
+<Cell><Data ss:Type="Number">50</Data></Cell>
+</Row>
+<Row>
+<Cell><Data ss:Type="String">USDJPY</Data></Cell>
+<Cell><Data ss:Type="Number">9</Data></Cell>
+<Cell ss:StyleID="ce2"><Data ss:Type="Number">0.14</Data></Cell>
+<Cell ss:StyleID="ce2"><Data ss:Type="Number">11.93</Data></Cell>
+<Cell ss:StyleID="ce13"><Data ss:Type="Number">0.137126</Data></Cell>
+<Cell ss:StyleID="ce13"><Data ss:Type="Number">1.075339</Data></Cell>
+<Cell ss:StyleID="ce13"><Data ss:Type="Number">0.308668</Data></Cell>
+<Cell ss:StyleID="ce13"><Data ss:Type="Number">0.356142</Data></Cell>
+<Cell><Data ss:Type="Number">0</Data></Cell>
+<Cell ss:StyleID="ce11"><Data ss:Type="Number">1.2825</Data></Cell>
+<Cell><Data ss:Type="Number">87</Data></Cell>
+</Row>
+<Row>
+<Cell><Data ss:Type="String">USDCAD</Data></Cell>
+<Cell><Data ss:Type="Number">7</Data></Cell>
+<Cell ss:StyleID="ce2"><Data ss:Type="Number">0.09</Data></Cell>
+<Cell ss:StyleID="ce2"><Data ss:Type="Number">7.61</Data></Cell>
+<Cell ss:StyleID="ce13"><Data ss:Type="Number">0.089529</Data></Cell>
+<Cell ss:StyleID="ce13"><Data ss:Type="Number">1.065356</Data></Cell>
+<Cell ss:StyleID="ce13"><Data ss:Type="Number">0.204900</Data></Cell>
+<Cell ss:StyleID="ce13"><Data ss:Type="Number">0.302222</Data></Cell>
+<Cell><Data ss:Type="Number">0</Data></Cell>
+<Cell ss:StyleID="ce11"><Data ss:Type="Number">1.2313</Data></Cell>
+<Cell><Data ss:Type="Number">85</Data></Cell>
+</Row>
+<Row>
+<Cell><Data ss:Type="String">BTCXAU</Data></Cell>
+<Cell><Data ss:Type="Number">11</Data></Cell>
+<Cell><Data ss:Type="Number">0</Data></Cell>
+<Cell ss:StyleID="ce2"><Data ss:Type="Number">0.00</Data></Cell>
+<Cell><Data ss:Type="Number">0</Data></Cell>
+<Cell><Data ss:Type="String"></Data></Cell>
+<Cell><Data ss:Type="Number">0</Data></Cell>
+<Cell><Data ss:Type="Number">0</Data></Cell>
+<Cell><Data ss:Type="Number">0</Data></Cell>
+<Cell ss:StyleID="ce11"><Data ss:Type="Number">0.0000</Data></Cell>
+<Cell><Data ss:Type="Number">0</Data></Cell>
+</Row>
+<Row>
+<Cell><Data ss:Type="String">BTCUSD</Data></Cell>
+<Cell><Data ss:Type="Number">5</Data></Cell>
+<Cell><Data ss:Type="Number">0</Data></Cell>
+<Cell ss:StyleID="ce2"><Data ss:Type="Number">0.00</Data></Cell>
+<Cell><Data ss:Type="Number">0</Data></Cell>
+<Cell><Data ss:Type="String"></Data></Cell>
+<Cell><Data ss:Type="Number">0</Data></Cell>
+<Cell><Data ss:Type="Number">0</Data></Cell>
+<Cell><Data ss:Type="Number">0</Data></Cell>
+<Cell ss:StyleID="ce11"><Data ss:Type="Number">0.0000</Data></Cell>
+<Cell><Data ss:Type="Number">0</Data></Cell>
+</Row>
+<Row>
+<Cell><Data ss:Type="String">AUDUSD</Data></Cell>
+<Cell><Data ss:Type="Number">4</Data></Cell>
+<Cell ss:StyleID="ce2"><Data ss:Type="Number">-0.13</Data></Cell>
+<Cell ss:StyleID="ce2"><Data ss:Type="Number">-12.17</Data></Cell>
+<Cell ss:StyleID="ce13"><Data ss:Type="Number">-0.133736</Data></Cell>
+<Cell ss:StyleID="ce13"><Data ss:Type="Number">0.926889</Data></Cell>
+<Cell ss:StyleID="ce13"><Data ss:Type="Number">-0.164083</Data></Cell>
+<Cell ss:StyleID="ce13"><Data ss:Type="Number">-0.340740</Data></Cell>
+<Cell><Data ss:Type="Number">0</Data></Cell>
+<Cell ss:StyleID="ce11"><Data ss:Type="Number">2.4429</Data></Cell>
+<Cell><Data ss:Type="Number">91</Data></Cell>
+</Row>
+<Row>
+<Cell><Data ss:Type="String">EURUSD</Data></Cell>
+<Cell><Data ss:Type="Number">6</Data></Cell>
+<Cell ss:StyleID="ce2"><Data ss:Type="Number">-0.26</Data></Cell>
+<Cell ss:StyleID="ce2"><Data ss:Type="Number">-23.90</Data></Cell>
+<Cell ss:StyleID="ce13"><Data ss:Type="Number">-0.262637</Data></Cell>
+<Cell ss:StyleID="ce13"><Data ss:Type="Number">0.890863</Data></Cell>
+<Cell ss:StyleID="ce13"><Data ss:Type="Number">-0.327936</Data></Cell>
+<Cell ss:StyleID="ce13"><Data ss:Type="Number">-0.601758</Data></Cell>
+<Cell><Data ss:Type="Number">0</Data></Cell>
+<Cell ss:StyleID="ce11"><Data ss:Type="Number">2.4116</Data></Cell>
+<Cell><Data ss:Type="Number">91</Data></Cell>
+</Row>
+<Row>
+<Cell><Data ss:Type="String">USDCNH</Data></Cell>
+<Cell><Data ss:Type="Number">0</Data></Cell>
+<Cell ss:StyleID="ce2"><Data ss:Type="Number">-0.45</Data></Cell>
+<Cell ss:StyleID="ce2"><Data ss:Type="Number">-43.68</Data></Cell>
+<Cell ss:StyleID="ce13"><Data ss:Type="Number">-0.445714</Data></Cell>
+<Cell ss:StyleID="ce13"><Data ss:Type="Number">0.512989</Data></Cell>
+<Cell ss:StyleID="ce13"><Data ss:Type="Number">-0.817978</Data></Cell>
+<Cell ss:StyleID="ce13"><Data ss:Type="Number">-2.826836</Data></Cell>
+<Cell><Data ss:Type="Number">0</Data></Cell>
+<Cell ss:StyleID="ce11"><Data ss:Type="Number">1.7743</Data></Cell>
+<Cell><Data ss:Type="Number">98</Data></Cell>
+</Row>
+<Row>
+<Cell><Data ss:Type="String">USDSEK</Data></Cell>
+<Cell><Data ss:Type="Number">8</Data></Cell>
+<Cell ss:StyleID="ce2"><Data ss:Type="Number">-0.57</Data></Cell>
+<Cell ss:StyleID="ce2"><Data ss:Type="Number">-286.68</Data></Cell>
+<Cell ss:StyleID="ce13"><Data ss:Type="Number">-0.567683</Data></Cell>
+<Cell ss:StyleID="ce13"><Data ss:Type="Number">0.382355</Data></Cell>
+<Cell ss:StyleID="ce13"><Data ss:Type="Number">-0.990704</Data></Cell>
+<Cell ss:StyleID="ce13"><Data ss:Type="Number">-5.000000</Data></Cell>
+<Cell><Data ss:Type="Number">0</Data></Cell>
+<Cell ss:StyleID="ce11"><Data ss:Type="Number">9.6453</Data></Cell>
+<Cell><Data ss:Type="Number">505</Data></Cell>
+</Row>
+<Row>
+<Cell><Data ss:Type="String">USDCHF</Data></Cell>
+<Cell><Data ss:Type="Number">2</Data></Cell>
+<Cell ss:StyleID="ce2"><Data ss:Type="Number">-0.71</Data></Cell>
+<Cell ss:StyleID="ce2"><Data ss:Type="Number">-61.64</Data></Cell>
+<Cell ss:StyleID="ce13"><Data ss:Type="Number">-0.708506</Data></Cell>
+<Cell ss:StyleID="ce13"><Data ss:Type="Number">0.745405</Data></Cell>
+<Cell ss:StyleID="ce13"><Data ss:Type="Number">-0.603781</Data></Cell>
+<Cell ss:StyleID="ce13"><Data ss:Type="Number">-1.489111</Data></Cell>
+<Cell><Data ss:Type="Number">0</Data></Cell>
+<Cell ss:StyleID="ce11"><Data ss:Type="Number">3.3658</Data></Cell>
+<Cell><Data ss:Type="Number">87</Data></Cell>
+</Row>
+<Row>
+<Cell><Data ss:Type="String">NZDUSD</Data></Cell>
+<Cell><Data ss:Type="Number">3</Data></Cell>
+<Cell ss:StyleID="ce2"><Data ss:Type="Number">-0.74</Data></Cell>
+<Cell ss:StyleID="ce2"><Data ss:Type="Number">-69.02</Data></Cell>
+<Cell ss:StyleID="ce13"><Data ss:Type="Number">-0.742151</Data></Cell>
+<Cell ss:StyleID="ce13"><Data ss:Type="Number">0.633360</Data></Cell>
+<Cell ss:StyleID="ce13"><Data ss:Type="Number">-0.739843</Data></Cell>
+<Cell ss:StyleID="ce13"><Data ss:Type="Number">-2.105491</Data></Cell>
+<Cell><Data ss:Type="Number">0</Data></Cell>
+<Cell ss:StyleID="ce11"><Data ss:Type="Number">3.1021</Data></Cell>
+<Cell><Data ss:Type="Number">93</Data></Cell>
+</Row>
+<Row>
+<Cell><Data ss:Type="String">GBPUSD</Data></Cell>
+<Cell><Data ss:Type="Number">10</Data></Cell>
+<Cell ss:StyleID="ce2"><Data ss:Type="Number">-1.46</Data></Cell>
+<Cell ss:StyleID="ce2"><Data ss:Type="Number">-131.04</Data></Cell>
+<Cell ss:StyleID="ce13"><Data ss:Type="Number">-1.456000</Data></Cell>
+<Cell ss:StyleID="ce13"><Data ss:Type="Number">0.584843</Data></Cell>
+<Cell ss:StyleID="ce13"><Data ss:Type="Number">-0.810690</Data></Cell>
+<Cell ss:StyleID="ce13"><Data ss:Type="Number">-2.755662</Data></Cell>
+<Cell><Data ss:Type="Number">0</Data></Cell>
+<Cell ss:StyleID="ce11"><Data ss:Type="Number">5.3408</Data></Cell>
+<Cell><Data ss:Type="Number">90</Data></Cell>
+</Row>
+</Table>
+</Worksheet>
+</Workbook>
