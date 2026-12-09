@@ -1,5 +1,5 @@
 //+------------------------------------------------------------------+
-//| NQ_BB_PercentB.mq5 v1.00                                         |
+//| NQ_BB_PercentB.mq5 v1.10                                         |
 //| Janela de baixo do app: %B da Bollinger.                          |
 //| 1 = preco na banda de cima, 0 = na banda de baixo,               |
 //| acima de 1 / abaixo de 0 = fora da banda.                         |
@@ -7,11 +7,14 @@
 #property copyright "NQ"
 #property version   "1.00"
 #property indicator_separate_window
-#property indicator_buffers 1
-#property indicator_plots   1
-#property indicator_label1 "%B"
-#property indicator_type1  DRAW_LINE
-#property indicator_color1 clrDeepSkyBlue
+#property indicator_buffers 3
+#property indicator_plots   2
+#property indicator_label1 "Faixa 0-1"
+#property indicator_type1  DRAW_FILLING
+#property indicator_color1 C'12,22,36',C'12,22,36'
+#property indicator_label2 "%B"
+#property indicator_type2  DRAW_LINE
+#property indicator_color2 clrDodgerBlue
 #property indicator_level1 0.0
 #property indicator_level2 1.0
 #property indicator_levelcolor clrGray
@@ -20,12 +23,12 @@
 input int    InpBBPer = 20;   // Bollinger: periodo
 input double InpBBDev = 2.0;  // Bollinger: desvios
 
-double pb[];
+double f1[], f0[], pb[];
 
 int OnInit()
 {
-   SetIndexBuffer(0, pb);
-   PlotIndexSetDouble(0, PLOT_EMPTY_VALUE, EMPTY_VALUE);
+   SetIndexBuffer(0, f1); SetIndexBuffer(1, f0); SetIndexBuffer(2, pb);
+   PlotIndexSetDouble(1, PLOT_EMPTY_VALUE, EMPTY_VALUE);
    IndicatorSetInteger(INDICATOR_DIGITS, 2);
    IndicatorSetString(INDICATOR_SHORTNAME, "%B(" + IntegerToString(InpBBPer) + "," + DoubleToString(InpBBDev, 1) + ")");
    return INIT_SUCCEEDED;
@@ -37,6 +40,7 @@ int OnCalculate(const int total, const int prev, const datetime &t[], const doub
    int start = (prev > 0 ? prev - 1 : 0);
    for(int i = start; i < total; i++)
    {
+      f1[i] = 1.0; f0[i] = 0.0;
       if(i < InpBBPer - 1) { pb[i] = EMPTY_VALUE; continue; }
       double s = 0, q = 0;
       for(int k = 0; k < InpBBPer; k++) s += c[i-k];
