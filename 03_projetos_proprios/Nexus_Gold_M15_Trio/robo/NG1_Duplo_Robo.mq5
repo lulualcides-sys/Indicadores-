@@ -1,5 +1,7 @@
 ﻿//+------------------------------------------------------------------+
-//| NG1_Duplo_Robo.mq5 v2.00 - DOIS robos em UM EA (grafico M15)     |
+//| NG1_Duplo_Robo.mq5 v3.00 - TRES estrategias em UM EA (graf. M15) |
+//|  C) Recuo na EMA55 em H1 (magic InpMagicH1), SL 2200/alvo 4400   |
+//| Backtest 2020-26 (0,01): A+B+C +$5.607, queda max $496, 7/7 anos |
 //|  A) NG1 rompimento 3TF (magic InpMagic)                           |
 //|  B) Recuo na EMA55 M15 (magic InpMagic55)                         |
 //| Cada estrategia tem no maximo 1 posicao; podem ficar abertas      |
@@ -7,7 +9,7 @@
 //| Backtest 2020-26 (0,01, custo 0,40): juntos +$3.523, queda $327.  |
 //+------------------------------------------------------------------+
 #property copyright "Nexus - robo NG1"
-#property version   "2.00"
+#property version   "3.00"
 #include <Trade/Trade.mqh>
 
 input group "=== Lote ==="
@@ -23,6 +25,12 @@ input bool   InpUsar55    = true;  // Liga estrategia B (recuo EMA55)
 input long   InpMagic55   = 55055; // Numero magico da estrategia B
 input int    Inp55Inclin  = 8;     // B: EMA55 subindo/descendo vs N velas atras
 input double Inp55AfastATR= 1.5;   // B: afastamento minimo da EMA55 (ATR) nas ultimas 20 velas
+input bool   InpUsarH1    = true;  // Liga estrategia C (recuo EMA55 em H1)
+input long   InpMagicH1   = 55060; // Numero magico da estrategia C
+input int    InpH1SLPts   = 2200;  // C: stop loss
+input int    InpH1Alvo1Pts= 4400;  // C: alvo 1 -> stop na entrada
+input int    InpH1MovelPts= 2200;  // C: stop movel
+input int    InpH1MaxVelas= 192;   // C: fecha apos N velas H1
 input group "=== Sinal ==="
 input double InpTolPct    = 10.0;  // Toque: ate X% da largura da banda
 input bool   InpFiltroH4  = true;  // So a favor do H4 (EMA50 x EMA200)
@@ -31,7 +39,8 @@ input bool   InpPush            = false; // Push para o app MT5
 input bool   InpArquivoTelegram = true;  // Gravar avisos para a ponte Telegram (nexus_sinais.txt)
 
 CTrade trade;
-int hB15, hB30, hB60, hE50, hE200, hE55;
+int hB15, hB30, hB60, hE50, hE200, hE55, hE55h1;
+datetime gLastH1 = 0;
 datetime gLastBar = 0;
 
 void Aviso(const string msg)
@@ -75,23 +84,24 @@ int OnInit()
    hB30 = iBands(_Symbol, PERIOD_M30, 20, 0, 2.0, PRICE_CLOSE);
    hB60 = iBands(_Symbol, PERIOD_H1, 20, 0, 2.0, PRICE_CLOSE);
    hE55 = iMA(_Symbol, PERIOD_M15, 55, 0, MODE_EMA, PRICE_CLOSE);
+   hE55h1 = iMA(_Symbol, PERIOD_H1, 55, 0, MODE_EMA, PRICE_CLOSE);
    hE50 = iMA(_Symbol, PERIOD_H4, 50, 0, MODE_EMA, PRICE_CLOSE);
    hE200 = iMA(_Symbol, PERIOD_H4, 200, 0, MODE_EMA, PRICE_CLOSE);
-   if(hB15 == INVALID_HANDLE || hB30 == INVALID_HANDLE || hB60 == INVALID_HANDLE || hE50 == INVALID_HANDLE || hE55 == INVALID_HANDLE || hE200 == INVALID_HANDLE) return INIT_FAILED;
+   if(hB15 == INVALID_HANDLE || hB30 == INVALID_HANDLE || hB60 == INVALID_HANDLE || hE50 == INVALID_HANDLE || hE55 == INVALID_HANDLE || hE55h1 == INVALID_HANDLE || hE200 == INVALID_HANDLE) return INIT_FAILED;
    gLastBar = iTime(_Symbol, _Period, 0);
    Aviso("NG1 DUPLO ligado em " + _Symbol + " " + StringSubstr(EnumToString(_Period), 7) + " | lote " + DoubleToString(InpLote, 2));
    return INIT_SUCCEEDED;
 }
-void OnDeinit(const int r) { IndicatorRelease(hB15); IndicatorRelease(hB30); IndicatorRelease(hB60); IndicatorRelease(hE50); IndicatorRelease(hE55); IndicatorRelease(hE200); }
+void OnDeinit(const int r) { IndicatorRelease(hB15); IndicatorRelease(hB30); IndicatorRelease(hB60); IndicatorRelease(hE50); IndicatorRelease(hE55); IndicatorRelease(hE55h1); IndicatorRelease(hE200); }
 
 // gestao: alvo 1 -> stop na entrada -> stop movel; tempo maximo
-void Gerenciar(ulong tk)
+void Gerenciar(ulong tk, int alvo1, int movel, int maxSec)
 {
    if(!PositionSelectByTicket(tk)) return;
    int side = (PositionGetInteger(POSITION_TYPE) == POSITION_TYPE_BUY ? 1 : -1);
    double en = PositionGetDouble(POSITION_PRICE_OPEN), sl = PositionGetDouble(POSITION_SL), tp = PositionGetDouble(POSITION_TP);
    datetime t0 = (datetime)PositionGetInteger(POSITION_TIME);
-   if(TimeCurrent() - t0 >= (long)InpMaxVelas * PeriodSeconds(PERIOD_M15)) { trade.PositionClose(tk); Aviso("Robo: saida por TEMPO"); return; }
+   if(TimeCurrent() - t0 >= (long)maxSec) { trade.PositionClose(tk); Aviso("Robo: saida por TEMPO"); return; }
    // melhor preco desde a entrada
    int bars = iBarShift(_Symbol, PERIOD_M1, t0, false); if(bars < 0) bars = 0;
    double best = en;
@@ -101,8 +111,8 @@ void Gerenciar(ulong tk)
       if(ih >= 0) best = (side > 0 ? iHigh(_Symbol, PERIOD_M1, ih) : iLow(_Symbol, PERIOD_M1, ih));
    }
    double fav = side * (best - en);
-   if(fav < InpAlvo1Pts * _Point) return;
-   double ns = best - side * InpMovelPts * _Point;
+   if(fav < alvo1 * _Point) return;
+   double ns = best - side * movel * _Point;
    ns = (side > 0 ? MathMax(ns, en) : MathMin(ns, en));          // no minimo, a entrada
    ns = NormalizeDouble(ns, _Digits);
    double px = (side > 0 ? SymbolInfoDouble(_Symbol, SYMBOL_BID) : SymbolInfoDouble(_Symbol, SYMBOL_ASK));
@@ -129,12 +139,12 @@ int Sinal(datetime at, double hi, double lo, double cl)
    return 0;
 }
 
-int Sinal55(datetime at)
+int Sinal55(datetime at, ENUM_TIMEFRAMES tf, int hE)
 {
    MqlRates r[]; ArraySetAsSeries(r, true);
-   if(CopyRates(_Symbol, PERIOD_M15, 1, 400, r) < 400) return 0;      // r[0] = vela que fechou
+   if(CopyRates(_Symbol, tf, 1, 400, r) < 400) return 0;      // r[0] = vela que fechou
    double e[]; ArraySetAsSeries(e, true);
-   if(CopyBuffer(hE55, 0, 1, 40, e) < 40) return 0;
+   if(CopyBuffer(hE, 0, 1, 40, e) < 40) return 0;
    // ATR Wilder (1/14), igual ao backtest
    double a = r[399].high - r[399].low;
    for(int i = 398; i >= 0; i--)
@@ -154,22 +164,31 @@ int Sinal55(datetime at)
    return 0;
 }
 
-void Abrir(int s, long mg, string nome)
+void Abrir(int s, long mg, string nome, int slP, int a1P)
 {
    trade.SetExpertMagicNumber(mg);
    double en = (s > 0 ? SymbolInfoDouble(_Symbol, SYMBOL_ASK) : SymbolInfoDouble(_Symbol, SYMBOL_BID));
-   double sl = NormalizeDouble(en - s * InpSLPts * _Point, _Digits);
+   double sl = NormalizeDouble(en - s * slP * _Point, _Digits);
    bool ok = (s > 0 ? trade.Buy(InpLote, _Symbol, 0, sl, 0, nome) : trade.Sell(InpLote, _Symbol, 0, sl, 0, nome));
-   if(ok) Aviso(nome + ": " + (s > 0 ? "COMPRA " : "VENDA ") + _Symbol + " " + DoubleToString(InpLote, 2) + " lote | entrada " + DoubleToString(en, _Digits) + " | SL " + DoubleToString(sl, _Digits) + " | alvo 1 " + DoubleToString(en + s * InpAlvo1Pts * _Point, _Digits) + " -> stop movel");
+   if(ok) Aviso(nome + ": " + (s > 0 ? "COMPRA " : "VENDA ") + _Symbol + " " + DoubleToString(InpLote, 2) + " lote | entrada " + DoubleToString(en, _Digits) + " | SL " + DoubleToString(sl, _Digits) + " | alvo 1 " + DoubleToString(en + s * a1P * _Point, _Digits) + " -> stop movel");
    else Print(nome, ": ordem recusada ", trade.ResultRetcode(), " ", trade.ResultRetcodeDescription());
 }
 
 void OnTick()
 {
-   ulong tk = 0, tk2 = 0;
-   bool p1 = TemPosicao(tk, InpMagic), p2 = TemPosicao(tk2, InpMagic55);
-   if(p1) Gerenciar(tk);
-   if(p2) Gerenciar(tk2);
+   ulong tk = 0, tk2 = 0, tk3 = 0;
+   bool p1 = TemPosicao(tk, InpMagic), p2 = TemPosicao(tk2, InpMagic55), p3 = TemPosicao(tk3, InpMagicH1);
+   int m15 = InpMaxVelas * PeriodSeconds(PERIOD_M15);
+   if(p1) Gerenciar(tk, InpAlvo1Pts, InpMovelPts, m15);
+   if(p2) Gerenciar(tk2, InpAlvo1Pts, InpMovelPts, m15);
+   if(p3) Gerenciar(tk3, InpH1Alvo1Pts, InpH1MovelPts, InpH1MaxVelas * PeriodSeconds(PERIOD_H1));
+   datetime h0 = iTime(_Symbol, PERIOD_H1, 0);
+   if(h0 != 0 && h0 != gLastH1)
+   {
+      bool first = (gLastH1 == 0); gLastH1 = h0;
+      if(!first && InpUsarH1 && !p3)
+      { int s = Sinal55(h0, PERIOD_H1, hE55h1); if(s != 0) Abrir(s, InpMagicH1, "EMA55 H1", InpH1SLPts, InpH1Alvo1Pts); }
+   }
    datetime t0 = iTime(_Symbol, PERIOD_M15, 0);
    if(t0 == 0 || t0 == gLastBar) return;
    gLastBar = t0;
@@ -177,11 +196,11 @@ void OnTick()
    {
       double hi = iHigh(_Symbol, PERIOD_M15, 1), lo = iLow(_Symbol, PERIOD_M15, 1), cl = iClose(_Symbol, PERIOD_M15, 1);
       int s = Sinal(t0, hi, lo, cl);
-      if(s != 0) Abrir(s, InpMagic, "NG1 3TF");
+      if(s != 0) Abrir(s, InpMagic, "NG1 3TF", InpSLPts, InpAlvo1Pts);
    }
    if(InpUsar55 && !p2)
    {
-      int s = Sinal55(t0);
-      if(s != 0) Abrir(s, InpMagic55, "EMA55 recuo");
+      int s = Sinal55(t0, PERIOD_M15, hE55);
+      if(s != 0) Abrir(s, InpMagic55, "EMA55 recuo", InpSLPts, InpAlvo1Pts);
    }
 }
