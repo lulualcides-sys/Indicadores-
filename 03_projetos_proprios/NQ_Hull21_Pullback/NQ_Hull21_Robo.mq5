@@ -1,15 +1,17 @@
-//+------------------------------------------------------------------+
-//| NQ_Hull21_Robo.mq5  v1.00                                        |
+﻿//+------------------------------------------------------------------+
+//| NQ_Hull21_Robo.mq5  v1.20                                        |
 //| Robo (EA) que OPERA com as mesmas regras do indicador            |
 //| NQ Hull21 Pullback (Pullback_M20_hull), grafico XAUUSD M20.      |
 //| Entrada: candle FECHADO, ordem a mercado na abertura do proximo.  |
 //| Saida: trava 40% do lucro apos 1R + trailing 2 ATR apos 1.5R     |
 //|        (ou TP unico 1.5R), saida por tempo 5760 min.             |
 //| Igual ao indicador: 1 posicao por vez, sem horario nem limites.   |
-//| TESTE EM CONTA DEMO ANTES. Backtest com custo ~ empate.          |
+//| v1.20: filtro de LATERALIZACAO ADX(14)>=30 (unica mudanca).      |
+//| Backtest 2020-26 c/ custo: PF 1,07/1,36/1,31, +$1.172, queda $233|
+//| TESTE EM CONTA DEMO ANTES. Lucro passado nao garante futuro.     |
 //+------------------------------------------------------------------+
 #property copyright "Nexus - robo Hull21"
-#property version   "1.10"
+#property version   "1.20"
 #include <Trade/Trade.mqh>
 
 enum ENUM_SAIDA { SAIDA_TRAIL=0, // Trava lucro + trailing (igual ao indicador)
@@ -20,6 +22,7 @@ input double InpLote          = 0.01;  // Lote fixo
 input long   InpMagic         = 21021; // Numero magico (identifica as ordens deste robo)
 input group "=== Entrada ==="
 input int    InpStopMinPts    = 500;   // Stop minimo em pontos: ignora sinais com stop menor (spread come o lucro). 0 = como o indicador
+input int    InpADXMin        = 30;    // v1.20: so entra com ADX(14) >= X (mercado em tendencia). 0 = desliga
 input group "=== Saida ==="
 input ENUM_SAIDA InpSaida     = SAIDA_TRAIL; // Modo de saida
 input double InpTP_R          = 1.50;  // TP em R (modo TP unico)
@@ -173,6 +176,23 @@ void OnTick()
    if(h > o && c > h && r[k].low < h && c > ema[k] && body > 0.15) s = 1;
    else if(h < o && c < h && r[k].high > h && c < ema[k] && body < -0.15) s = -1;
    if(s == 0) return;
+   if(InpADXMin > 0)
+   {
+      // ADX(14) Wilder (1/14) ate a vela fechada k - mesma formula do backtest
+      double at = r[0].high - r[0].low, pS = 0, mS = 0, adx = 0;
+      for(int i = 1; i <= k; i++)
+      {
+         double pc = r[i-1].close;
+         double tr = MathMax(r[i].high - r[i].low, MathMax(MathAbs(r[i].high - pc), MathAbs(r[i].low - pc)));
+         at = tr / 14.0 + at * 13.0 / 14.0;
+         double up = r[i].high - r[i-1].high, dn = r[i-1].low - r[i].low;
+         pS = (up > dn && up > 0 ? up : 0) / 14.0 + pS * 13.0 / 14.0;
+         mS = (dn > up && dn > 0 ? dn : 0) / 14.0 + mS * 13.0 / 14.0;
+         double pdi = 100 * pS / MathMax(at, 1e-9), mdi = 100 * mS / MathMax(at, 1e-9);
+         adx = (100 * MathAbs(pdi - mdi) / MathMax(pdi + mdi, 1e-9)) / 14.0 + adx * 13.0 / 14.0;
+      }
+      if(adx < InpADXMin) { Print("Hull21 robo: sinal ignorado - mercado LATERAL (ADX ", DoubleToString(adx, 1), ")"); return; }
+   }
    double sl = (s > 0 ? MathMin(r[k].low, h) - 0.12 * a : MathMax(r[k].high, h) + 0.12 * a);
    double en = (s > 0 ? SymbolInfoDouble(_Symbol, SYMBOL_ASK) : SymbolInfoDouble(_Symbol, SYMBOL_BID));
    double risk = s * (en - sl);
