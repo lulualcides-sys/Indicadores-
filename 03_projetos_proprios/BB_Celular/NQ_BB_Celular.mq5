@@ -1,5 +1,5 @@
 //+------------------------------------------------------------------+
-//| NQ_BB_Celular.mq5 v1.10                                          |
+//| NQ_BB_Celular.mq5 v1.20                                          |
 //| Visual igual ao grafico do app: Bandas de Bollinger (azul),       |
 //| media do meio e EMA rapida (laranja) e EMA lenta (verde).         |
 //| Ajuste os periodos nos inputs se o app usar outros valores.       |
@@ -32,6 +32,7 @@ input int    InpBBPer   = 20;   // Bollinger: periodo
 input double InpBBDev   = 2.0;  // Bollinger: desvios
 input int    InpEMARap  = 21;   // EMA rapida (laranja). 0 = esconde
 input int    InpEMALen  = 200;  // EMA lenta (verde). 0 = esconde
+input bool   InpBandasTracejadas = true; // Bandas cinza tracejadas (igual a janela do %B)
 
 double bU[], bL[], bM[], eR[], eL[], fU[], fL[];
 
@@ -43,6 +44,8 @@ int OnInit()
    PlotIndexSetDouble(5, PLOT_EMPTY_VALUE, EMPTY_VALUE);
    ChartSetInteger(0, CHART_FOREGROUND, false);   // area da banda fica atras das velas
    for(int i = 0; i < 6; i++) PlotIndexSetDouble(i, PLOT_EMPTY_VALUE, EMPTY_VALUE);
+   if(InpBandasTracejadas)
+      for(int k = 0; k < 2; k++) { PlotIndexSetInteger(k, PLOT_LINE_STYLE, STYLE_DASH); PlotIndexSetInteger(k, PLOT_LINE_COLOR, clrGray); }
    PlotIndexSetInteger(2, PLOT_LINE_WIDTH, 1); PlotIndexSetInteger(3, PLOT_LINE_WIDTH, 1);
    IndicatorSetString(INDICATOR_SHORTNAME, "BB Celular(" + IntegerToString(InpBBPer) + "," + DoubleToString(InpBBDev, 1) + ")");
    return INIT_SUCCEEDED;
