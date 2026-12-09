@@ -17,7 +17,7 @@
 #property indicator_color2 clrDodgerBlue
 #property indicator_label3 "BB Meio"
 #property indicator_type3  DRAW_LINE
-#property indicator_color3 clrDarkOrange
+#property indicator_color3 clrOrange
 #property indicator_label4 "EMA rapida"
 #property indicator_type4  DRAW_LINE
 #property indicator_color4 clrOrange
@@ -37,7 +37,7 @@ int OnInit()
    SetIndexBuffer(0, bU); SetIndexBuffer(1, bL); SetIndexBuffer(2, bM);
    SetIndexBuffer(3, eR); SetIndexBuffer(4, eL);
    for(int i = 0; i < 5; i++) PlotIndexSetDouble(i, PLOT_EMPTY_VALUE, EMPTY_VALUE);
-   PlotIndexSetInteger(2, PLOT_LINE_WIDTH, 2);
+   PlotIndexSetInteger(2, PLOT_LINE_WIDTH, 1); PlotIndexSetInteger(3, PLOT_LINE_WIDTH, 1);
    IndicatorSetString(INDICATOR_SHORTNAME, "BB Celular(" + IntegerToString(InpBBPer) + "," + DoubleToString(InpBBDev, 1) + ")");
    return INIT_SUCCEEDED;
 }
