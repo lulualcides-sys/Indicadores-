@@ -1,5 +1,5 @@
 //+------------------------------------------------------------------+
-//| NQ_BB_PercentB.mq5 v1.10                                         |
+//| NQ_BB_PercentB.mq5 v1.20                                         |
 //| Janela de baixo do app: %B da Bollinger.                          |
 //| 1 = preco na banda de cima, 0 = na banda de baixo,               |
 //| acima de 1 / abaixo de 0 = fora da banda.                         |
@@ -40,7 +40,7 @@ int OnCalculate(const int total, const int prev, const datetime &t[], const doub
    int start = (prev > 0 ? prev - 1 : 0);
    for(int i = start; i < total; i++)
    {
-      f1[i] = 1.0; f0[i] = 0.0;
+      f1[i] = EMPTY_VALUE; f0[i] = EMPTY_VALUE;
       if(i < InpBBPer - 1) { pb[i] = EMPTY_VALUE; continue; }
       double s = 0, q = 0;
       for(int k = 0; k < InpBBPer; k++) s += c[i-k];

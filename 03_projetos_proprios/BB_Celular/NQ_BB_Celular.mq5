@@ -1,5 +1,5 @@
 //+------------------------------------------------------------------+
-//| NQ_BB_Celular.mq5 v1.40                                          |
+//| NQ_BB_Celular.mq5 v1.50                                          |
 //| Visual igual ao grafico do app: Bandas de Bollinger (azul),       |
 //| media do meio e EMA rapida (laranja) e EMA lenta (verde).         |
 //| Ajuste os periodos nos inputs se o app usar outros valores.       |
@@ -36,6 +36,7 @@ input int    InpBBPer   = 20;   // Bollinger: periodo
 input double InpBBDev   = 2.0;  // Bollinger: desvios
 input int    InpEMARap  = 21;   // EMA rapida (laranja). 0 = esconde
 input int    InpEMALen  = 200;  // EMA lenta (verde). 0 = esconde
+input bool   InpFundo   = false;     // Fundo azul entre as bandas
 input bool   InpLinhaPB = false;     // Linha do %B nas velas (liga os fechamentos)
 input bool   InpBandasTracejadas = false; // Bandas cinza tracejadas (igual a janela do %B)
 
@@ -74,7 +75,7 @@ int OnCalculate(const int total, const int prev, const datetime &t[], const doub
       double m = s / InpBBPer;
       for(int k = 0; k < InpBBPer; k++) q += (c[i-k] - m) * (c[i-k] - m);
       double d = MathSqrt(q / InpBBPer) * InpBBDev;
-      bM[i] = m; bU[i] = m + d; bL[i] = m - d; fU[i] = bU[i]; fL[i] = bL[i];
+      bM[i] = m; bU[i] = m + d; bL[i] = m - d; fU[i] = (InpFundo ? bU[i] : EMPTY_VALUE); fL[i] = (InpFundo ? bL[i] : EMPTY_VALUE);
    }
    if(InpEMARap <= 0) ArrayInitialize(eR, EMPTY_VALUE);
    if(InpEMALen <= 0) ArrayInitialize(eL, EMPTY_VALUE);
