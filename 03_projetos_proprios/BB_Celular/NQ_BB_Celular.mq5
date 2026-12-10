@@ -1,5 +1,5 @@
 //+------------------------------------------------------------------+
-//| NQ_BB_Celular.mq5 v1.30                                          |
+//| NQ_BB_Celular.mq5 v1.40                                          |
 //| Visual igual ao grafico do app: Bandas de Bollinger (azul),       |
 //| media do meio e EMA rapida (laranja) e EMA lenta (verde).         |
 //| Ajuste os periodos nos inputs se o app usar outros valores.       |
@@ -36,8 +36,8 @@ input int    InpBBPer   = 20;   // Bollinger: periodo
 input double InpBBDev   = 2.0;  // Bollinger: desvios
 input int    InpEMARap  = 21;   // EMA rapida (laranja). 0 = esconde
 input int    InpEMALen  = 200;  // EMA lenta (verde). 0 = esconde
-input bool   InpLinhaPB = true;      // Linha do %B nas velas (liga os fechamentos)
-input bool   InpBandasTracejadas = true; // Bandas cinza tracejadas (igual a janela do %B)
+input bool   InpLinhaPB = false;     // Linha do %B nas velas (liga os fechamentos)
+input bool   InpBandasTracejadas = false; // Bandas cinza tracejadas (igual a janela do %B)
 
 double bU[], bL[], bM[], eR[], eL[], fU[], fL[], pB[];
 
