@@ -9,7 +9,7 @@
 //| Backtest 2020-26 (0,01, custo 0,40): juntos +$3.523, queda $327.  |
 //+------------------------------------------------------------------+
 #property copyright "Nexus - robo NG1"
-#property version   "3.00"
+#property version   "3.10"
 #include <Trade/Trade.mqh>
 
 input group "=== Lote ==="
@@ -34,6 +34,7 @@ input int    InpH1MaxVelas= 192;   // C: fecha apos N velas H1
 input group "=== Sinal ==="
 input double InpTolPct    = 10.0;  // Toque: ate X% da largura da banda
 input bool   InpFiltroH4  = true;  // So a favor do H4 (EMA50 x EMA200)
+input bool   InpSincronizar = true; // Nunca abrir na direcao contraria de outra posicao aberta deste robo
 input group "=== Avisos ==="
 input bool   InpPush            = false; // Push para o app MT5
 input bool   InpArquivoTelegram = true;  // Gravar avisos para a ponte Telegram (nexus_sinais.txt)
@@ -164,8 +165,21 @@ int Sinal55(datetime at, ENUM_TIMEFRAMES tf, int hE)
    return 0;
 }
 
+bool TemContraria(int s)
+{
+   for(int i = PositionsTotal() - 1; i >= 0; i--)
+   {
+      ulong t = PositionGetTicket(i); if(t == 0 || PositionGetString(POSITION_SYMBOL) != _Symbol) continue;
+      long m = PositionGetInteger(POSITION_MAGIC); if(m != InpMagic && m != InpMagic55 && m != InpMagicH1) continue;
+      int d = (PositionGetInteger(POSITION_TYPE) == POSITION_TYPE_BUY ? 1 : -1);
+      if(d != s) return true;
+   }
+   return false;
+}
+
 void Abrir(int s, long mg, string nome, int slP, int a1P)
 {
+   if(InpSincronizar && TemContraria(s)) { Print(nome, ": sinal ignorado, ja existe posicao na direcao contraria"); return; }
    trade.SetExpertMagicNumber(mg);
    double en = (s > 0 ? SymbolInfoDouble(_Symbol, SYMBOL_ASK) : SymbolInfoDouble(_Symbol, SYMBOL_BID));
    double sl = NormalizeDouble(en - s * slP * _Point, _Digits);
