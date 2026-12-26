@@ -1,6 +1,7 @@
 ﻿//+------------------------------------------------------------------+
 //| NG1_Duplo_Robo.mq5 v3.00 - TRES estrategias em UM EA (graf. M15) |
 //|  C) Recuo na EMA55 em H1 (magic InpMagicH1), SL 2200/alvo 4400   |
+//|  D) Recuo Fibonacci 38,2% da perna de 48 velas M15 (InpMagicFibo) |
 //| Backtest 2020-26 (0,01): A+B+C +$5.607, queda max $496, 7/7 anos |
 //|  A) NG1 rompimento 3TF (magic InpMagic)                           |
 //|  B) Recuo na EMA55 M15 (magic InpMagic55)                         |
@@ -9,7 +10,7 @@
 //| Backtest 2020-26 (0,01, custo 0,40): juntos +$3.523, queda $327.  |
 //+------------------------------------------------------------------+
 #property copyright "Nexus - robo NG1"
-#property version   "3.10"
+#property version   "3.20"
 #include <Trade/Trade.mqh>
 
 input group "=== Lote ==="
@@ -31,6 +32,11 @@ input int    InpH1SLPts   = 2200;  // C: stop loss
 input int    InpH1Alvo1Pts= 4400;  // C: alvo 1 -> stop na entrada
 input int    InpH1MovelPts= 2200;  // C: stop movel
 input int    InpH1MaxVelas= 192;   // C: fecha apos N velas H1
+input bool   InpUsarFibo  = true;  // Liga estrategia D (recuo Fibonacci 38,2%)
+input long   InpMagicFibo = 38382; // Numero magico da estrategia D
+input int    InpFiboVelas = 48;    // D: perna = max/min das ultimas N velas M15
+input double InpFiboNivel = 0.382; // D: nivel de retracao
+input double InpFiboPernaATR = 4.0;// D: perna minima em ATR
 input group "=== Sinal ==="
 input double InpTolPct    = 10.0;  // Toque: ate X% da largura da banda
 input bool   InpFiltroH4  = true;  // So a favor do H4 (EMA50 x EMA200)
@@ -170,11 +176,33 @@ bool TemContraria(int s)
    for(int i = PositionsTotal() - 1; i >= 0; i--)
    {
       ulong t = PositionGetTicket(i); if(t == 0 || PositionGetString(POSITION_SYMBOL) != _Symbol) continue;
-      long m = PositionGetInteger(POSITION_MAGIC); if(m != InpMagic && m != InpMagic55 && m != InpMagicH1) continue;
+      long m = PositionGetInteger(POSITION_MAGIC); if(m != InpMagic && m != InpMagic55 && m != InpMagicH1 && m != InpMagicFibo) continue;
       int d = (PositionGetInteger(POSITION_TYPE) == POSITION_TYPE_BUY ? 1 : -1);
       if(d != s) return true;
    }
    return false;
+}
+
+int SinalFibo(datetime at)
+{
+   int N = InpFiboVelas;
+   MqlRates r[]; ArraySetAsSeries(r, true);
+   if(CopyRates(_Symbol, PERIOD_M15, 1, 400, r) < 400 || N < 5 || N > 390) return 0;   // r[0] = vela que fechou
+   double a = r[399].high - r[399].low;                       // ATR Wilder (1/14), igual ao backtest
+   for(int i = 398; i >= 0; i--)
+   { double pc = r[i+1].close; a = MathMax(r[i].high - r[i].low, MathMax(MathAbs(r[i].high - pc), MathAbs(r[i].low - pc))) / 14.0 + a * 13.0 / 14.0; }
+   double hh = -DBL_MAX, ll = DBL_MAX; int ih = 0, il = 0;
+   for(int i = N; i >= 1; i--)                                // perna = N velas ANTES da vela de sinal
+   { if(r[i].high > hh) { hh = r[i].high; ih = i; } if(r[i].low < ll) { ll = r[i].low; il = i; } }
+   double leg = hh - ll; if(leg <= InpFiboPernaATR * a) return 0;
+   bool alta = ih < il;                                       // topo mais recente que o fundo
+   double lvb = hh - InpFiboNivel * leg, lvs = ll + InpFiboNivel * leg;
+   int tr = 0;
+   if(InpFiltroH4)
+   { int s4 = ClosedShift(PERIOD_H4, at); double x = Buf(hE50, 0, s4), y = Buf(hE200, 0, s4); if(x == EMPTY_VALUE || y == EMPTY_VALUE) return 0; tr = (x > y ? 1 : (x < y ? -1 : 0)); }
+   if(alta && r[0].low <= lvb && r[0].close > lvb && r[0].low > ll && (!InpFiltroH4 || tr == 1)) return 1;
+   if(!alta && r[0].high >= lvs && r[0].close < lvs && r[0].high < hh && (!InpFiltroH4 || tr == -1)) return -1;
+   return 0;
 }
 
 void Abrir(int s, long mg, string nome, int slP, int a1P)
@@ -190,11 +218,12 @@ void Abrir(int s, long mg, string nome, int slP, int a1P)
 
 void OnTick()
 {
-   ulong tk = 0, tk2 = 0, tk3 = 0;
-   bool p1 = TemPosicao(tk, InpMagic), p2 = TemPosicao(tk2, InpMagic55), p3 = TemPosicao(tk3, InpMagicH1);
+   ulong tk = 0, tk2 = 0, tk3 = 0, tk4 = 0;
+   bool p1 = TemPosicao(tk, InpMagic), p2 = TemPosicao(tk2, InpMagic55), p3 = TemPosicao(tk3, InpMagicH1), p4 = TemPosicao(tk4, InpMagicFibo);
    int m15 = InpMaxVelas * PeriodSeconds(PERIOD_M15);
    if(p1) Gerenciar(tk, InpAlvo1Pts, InpMovelPts, m15);
    if(p2) Gerenciar(tk2, InpAlvo1Pts, InpMovelPts, m15);
+   if(p4) Gerenciar(tk4, InpAlvo1Pts, InpMovelPts, m15);
    if(p3) Gerenciar(tk3, InpH1Alvo1Pts, InpH1MovelPts, InpH1MaxVelas * PeriodSeconds(PERIOD_H1));
    datetime h0 = iTime(_Symbol, PERIOD_H1, 0);
    if(h0 != 0 && h0 != gLastH1)
@@ -216,5 +245,10 @@ void OnTick()
    {
       int s = Sinal55(t0, PERIOD_M15, hE55);
       if(s != 0) Abrir(s, InpMagic55, "EMA55 recuo", InpSLPts, InpAlvo1Pts);
+   }
+   if(InpUsarFibo && !p4)
+   {
+      int s = SinalFibo(t0);
+      if(s != 0) Abrir(s, InpMagicFibo, "Fibo 38", InpSLPts, InpAlvo1Pts);
    }
 }
