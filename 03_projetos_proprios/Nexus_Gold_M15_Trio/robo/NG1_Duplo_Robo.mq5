@@ -2,6 +2,7 @@
 //| NG1_Duplo_Robo.mq5 v3.00 - TRES estrategias em UM EA (graf. M15) |
 //|  C) Recuo na EMA55 em H1 (magic InpMagicH1), SL 2200/alvo 4400   |
 //|  D) Recuo Fibonacci 38,2% da perna de 48 velas M15 (InpMagicFibo) |
+//|  E) Rompimento Donchian 96 velas M15, SL 1500 (InpMagicDon)       |
 //| Backtest 2020-26 (0,01): A+B+C +$5.607, queda max $496, 7/7 anos |
 //|  A) NG1 rompimento 3TF (magic InpMagic)                           |
 //|  B) Recuo na EMA55 M15 (magic InpMagic55)                         |
@@ -10,7 +11,7 @@
 //| Backtest 2020-26 (0,01, custo 0,40): juntos +$3.523, queda $327.  |
 //+------------------------------------------------------------------+
 #property copyright "Nexus - robo NG1"
-#property version   "3.20"
+#property version   "3.30"
 #include <Trade/Trade.mqh>
 
 input group "=== Lote ==="
@@ -37,6 +38,12 @@ input long   InpMagicFibo = 38382; // Numero magico da estrategia D
 input int    InpFiboVelas = 48;    // D: perna = max/min das ultimas N velas M15
 input double InpFiboNivel = 0.382; // D: nivel de retracao
 input double InpFiboPernaATR = 4.0;// D: perna minima em ATR
+input bool   InpUsarDon   = true;  // Liga estrategia E (rompimento Donchian 96 velas M15)
+input long   InpMagicDon  = 96096; // Numero magico da estrategia E
+input int    InpDonVelas  = 96;    // E: rompe max/min das ultimas N velas M15
+input int    InpDonSLPts  = 1500;  // E: stop loss
+input int    InpDonAlvo1Pts = 2200;// E: alvo 1 -> stop na entrada
+input int    InpDonMovelPts = 1500;// E: stop movel
 input group "=== Sinal ==="
 input double InpTolPct    = 10.0;  // Toque: ate X% da largura da banda
 input bool   InpFiltroH4  = true;  // So a favor do H4 (EMA50 x EMA200)
@@ -176,7 +183,7 @@ bool TemContraria(int s)
    for(int i = PositionsTotal() - 1; i >= 0; i--)
    {
       ulong t = PositionGetTicket(i); if(t == 0 || PositionGetString(POSITION_SYMBOL) != _Symbol) continue;
-      long m = PositionGetInteger(POSITION_MAGIC); if(m != InpMagic && m != InpMagic55 && m != InpMagicH1 && m != InpMagicFibo) continue;
+      long m = PositionGetInteger(POSITION_MAGIC); if(m != InpMagic && m != InpMagic55 && m != InpMagicH1 && m != InpMagicFibo && m != InpMagicDon) continue;
       int d = (PositionGetInteger(POSITION_TYPE) == POSITION_TYPE_BUY ? 1 : -1);
       if(d != s) return true;
    }
@@ -205,6 +212,22 @@ int SinalFibo(datetime at)
    return 0;
 }
 
+int SinalDon(datetime at)
+{
+   int N = InpDonVelas;
+   MqlRates r[]; ArraySetAsSeries(r, true);
+   if(N < 5 || CopyRates(_Symbol, PERIOD_M15, 1, N + 2, r) < N + 2) return 0;   // r[0] = vela que fechou
+   double hh = -DBL_MAX, ll = DBL_MAX, hh2 = -DBL_MAX, ll2 = DBL_MAX;
+   for(int i = 1; i <= N; i++) { hh = MathMax(hh, r[i].high); ll = MathMin(ll, r[i].low); }
+   for(int i = 2; i <= N + 1; i++) { hh2 = MathMax(hh2, r[i].high); ll2 = MathMin(ll2, r[i].low); }
+   int s = (r[0].close > hh ? 1 : (r[0].close < ll ? -1 : 0));
+   int sp = (r[1].close > hh2 ? 1 : (r[1].close < ll2 ? -1 : 0));
+   if(s == 0 || s == sp) return 0;                            // so a 1a vela do rompimento
+   if(InpFiltroH4)
+   { int s4 = ClosedShift(PERIOD_H4, at); double x = Buf(hE50, 0, s4), y = Buf(hE200, 0, s4); if(x == EMPTY_VALUE || y == EMPTY_VALUE) return 0; int tr = (x > y ? 1 : (x < y ? -1 : 0)); if(tr != s) return 0; }
+   return s;
+}
+
 void Abrir(int s, long mg, string nome, int slP, int a1P)
 {
    if(InpSincronizar && TemContraria(s)) { Print(nome, ": sinal ignorado, ja existe posicao na direcao contraria"); return; }
@@ -218,11 +241,12 @@ void Abrir(int s, long mg, string nome, int slP, int a1P)
 
 void OnTick()
 {
-   ulong tk = 0, tk2 = 0, tk3 = 0, tk4 = 0;
-   bool p1 = TemPosicao(tk, InpMagic), p2 = TemPosicao(tk2, InpMagic55), p3 = TemPosicao(tk3, InpMagicH1), p4 = TemPosicao(tk4, InpMagicFibo);
+   ulong tk = 0, tk2 = 0, tk3 = 0, tk4 = 0, tk5 = 0;
+   bool p1 = TemPosicao(tk, InpMagic), p2 = TemPosicao(tk2, InpMagic55), p3 = TemPosicao(tk3, InpMagicH1), p4 = TemPosicao(tk4, InpMagicFibo), p5 = TemPosicao(tk5, InpMagicDon);
    int m15 = InpMaxVelas * PeriodSeconds(PERIOD_M15);
    if(p1) Gerenciar(tk, InpAlvo1Pts, InpMovelPts, m15);
    if(p2) Gerenciar(tk2, InpAlvo1Pts, InpMovelPts, m15);
+   if(p5) Gerenciar(tk5, InpDonAlvo1Pts, InpDonMovelPts, m15);
    if(p4) Gerenciar(tk4, InpAlvo1Pts, InpMovelPts, m15);
    if(p3) Gerenciar(tk3, InpH1Alvo1Pts, InpH1MovelPts, InpH1MaxVelas * PeriodSeconds(PERIOD_H1));
    datetime h0 = iTime(_Symbol, PERIOD_H1, 0);
@@ -250,5 +274,10 @@ void OnTick()
    {
       int s = SinalFibo(t0);
       if(s != 0) Abrir(s, InpMagicFibo, "Fibo 38", InpSLPts, InpAlvo1Pts);
+   }
+   if(InpUsarDon && !p5)
+   {
+      int s = SinalDon(t0);
+      if(s != 0) Abrir(s, InpMagicDon, "Donchian 96", InpDonSLPts, InpDonAlvo1Pts);
    }
 }
