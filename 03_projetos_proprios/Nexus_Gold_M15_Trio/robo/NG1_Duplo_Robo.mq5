@@ -11,11 +11,14 @@
 //| Backtest 2020-26 (0,01, custo 0,40): juntos +$3.523, queda $327.  |
 //+------------------------------------------------------------------+
 #property copyright "Nexus - robo NG1"
-#property version   "3.30"
+#property version   "3.40"
 #include <Trade/Trade.mqh>
 
 input group "=== Lote ==="
-input double InpLote      = 0.01;  // Lote
+input double InpLote      = 0.01;  // Lote fixo (usado se o lote automatico estiver desligado)
+input bool   InpLoteAuto  = true;  // Lote automatico: sobe e desce com o saldo
+input double InpBancaPor001 = 600; // Lote automatico: 0,01 a cada X dolares de saldo (600 = queda maxima ~33%)
+input double InpLoteMax   = 1.00;  // Lote automatico: limite maximo
 input long   InpMagic     = 31031; // Numero magico
 input group "=== Saida (pontos: 100 = 1,00 no preco) ==="
 input int    InpSLPts     = 1100;  // Stop loss
@@ -23,22 +26,22 @@ input int    InpAlvo1Pts  = 2200;  // Alvo 1: ao atingir, stop vai para a entrad
 input int    InpMovelPts  = 1100;  // Depois do alvo 1: stop movel a X pontos do topo/fundo
 input int    InpMaxVelas  = 192;   // Fecha apos N velas M15
 input bool   InpUsarNG1   = true;  // Liga estrategia A (NG1 3TF)
-input bool   InpUsar55    = true;  // Liga estrategia B (recuo EMA55)
+input bool   InpUsar55    = false; // Liga estrategia B (recuo EMA55)
 input long   InpMagic55   = 55055; // Numero magico da estrategia B
 input int    Inp55Inclin  = 8;     // B: EMA55 subindo/descendo vs N velas atras
 input double Inp55AfastATR= 1.5;   // B: afastamento minimo da EMA55 (ATR) nas ultimas 20 velas
-input bool   InpUsarH1    = true;  // Liga estrategia C (recuo EMA55 em H1)
+input bool   InpUsarH1    = false; // Liga estrategia C (recuo EMA55 em H1)
 input long   InpMagicH1   = 55060; // Numero magico da estrategia C
 input int    InpH1SLPts   = 2200;  // C: stop loss
 input int    InpH1Alvo1Pts= 4400;  // C: alvo 1 -> stop na entrada
 input int    InpH1MovelPts= 2200;  // C: stop movel
 input int    InpH1MaxVelas= 192;   // C: fecha apos N velas H1
-input bool   InpUsarFibo  = true;  // Liga estrategia D (recuo Fibonacci 38,2%)
+input bool   InpUsarFibo  = false; // Liga estrategia D (recuo Fibonacci 38,2%)
 input long   InpMagicFibo = 38382; // Numero magico da estrategia D
 input int    InpFiboVelas = 48;    // D: perna = max/min das ultimas N velas M15
 input double InpFiboNivel = 0.382; // D: nivel de retracao
 input double InpFiboPernaATR = 4.0;// D: perna minima em ATR
-input bool   InpUsarDon   = true;  // Liga estrategia E (rompimento Donchian 96 velas M15)
+input bool   InpUsarDon   = false; // Liga estrategia E (rompimento Donchian 96 velas M15)
 input long   InpMagicDon  = 96096; // Numero magico da estrategia E
 input int    InpDonVelas  = 96;    // E: rompe max/min das ultimas N velas M15
 input int    InpDonSLPts  = 1500;  // E: stop loss
@@ -103,7 +106,7 @@ int OnInit()
    hE200 = iMA(_Symbol, PERIOD_H4, 200, 0, MODE_EMA, PRICE_CLOSE);
    if(hB15 == INVALID_HANDLE || hB30 == INVALID_HANDLE || hB60 == INVALID_HANDLE || hE50 == INVALID_HANDLE || hE55 == INVALID_HANDLE || hE55h1 == INVALID_HANDLE || hE200 == INVALID_HANDLE) return INIT_FAILED;
    gLastBar = iTime(_Symbol, _Period, 0);
-   Aviso("NG1 DUPLO ligado em " + _Symbol + " " + StringSubstr(EnumToString(_Period), 7) + " | lote " + DoubleToString(InpLote, 2));
+   Aviso("NG1 DUPLO ligado em " + _Symbol + " " + StringSubstr(EnumToString(_Period), 7) + " | lote " + (InpLoteAuto ? "automatico (agora " + DoubleToString(Lote(), 2) + ")" : DoubleToString(InpLote, 2)));
    return INIT_SUCCEEDED;
 }
 void OnDeinit(const int r) { IndicatorRelease(hB15); IndicatorRelease(hB30); IndicatorRelease(hB60); IndicatorRelease(hE50); IndicatorRelease(hE55); IndicatorRelease(hE55h1); IndicatorRelease(hE200); }
@@ -228,14 +231,27 @@ int SinalDon(datetime at)
    return s;
 }
 
+double Lote()
+{
+   double lot = InpLote;
+   if(InpLoteAuto && InpBancaPor001 > 0)
+      lot = MathFloor(AccountInfoDouble(ACCOUNT_BALANCE) / InpBancaPor001) * 0.01;
+   if(InpLoteAuto) lot = MathMin(lot, InpLoteMax);
+   double mn = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_MIN), mx = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_MAX), st = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_STEP);
+   if(st > 0) lot = MathFloor(lot / st + 1e-9) * st;
+   lot = MathMax(mn, MathMin(mx, lot));                        // nunca abaixo do lote minimo
+   return NormalizeDouble(lot, 2);
+}
+
 void Abrir(int s, long mg, string nome, int slP, int a1P)
 {
    if(InpSincronizar && TemContraria(s)) { Print(nome, ": sinal ignorado, ja existe posicao na direcao contraria"); return; }
    trade.SetExpertMagicNumber(mg);
    double en = (s > 0 ? SymbolInfoDouble(_Symbol, SYMBOL_ASK) : SymbolInfoDouble(_Symbol, SYMBOL_BID));
    double sl = NormalizeDouble(en - s * slP * _Point, _Digits);
-   bool ok = (s > 0 ? trade.Buy(InpLote, _Symbol, 0, sl, 0, nome) : trade.Sell(InpLote, _Symbol, 0, sl, 0, nome));
-   if(ok) Aviso(nome + ": " + (s > 0 ? "COMPRA " : "VENDA ") + _Symbol + " " + DoubleToString(InpLote, 2) + " lote | entrada " + DoubleToString(en, _Digits) + " | SL " + DoubleToString(sl, _Digits) + " | alvo 1 " + DoubleToString(en + s * a1P * _Point, _Digits) + " -> stop movel");
+   double lt = Lote();
+   bool ok = (s > 0 ? trade.Buy(lt, _Symbol, 0, sl, 0, nome) : trade.Sell(lt, _Symbol, 0, sl, 0, nome));
+   if(ok) Aviso(nome + ": " + (s > 0 ? "COMPRA " : "VENDA ") + _Symbol + " " + DoubleToString(lt, 2) + " lote | entrada " + DoubleToString(en, _Digits) + " | SL " + DoubleToString(sl, _Digits) + " | alvo 1 " + DoubleToString(en + s * a1P * _Point, _Digits) + " -> stop movel");
    else Print(nome, ": ordem recusada ", trade.ResultRetcode(), " ", trade.ResultRetcodeDescription());
 }
 
